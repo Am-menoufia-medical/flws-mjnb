@@ -80,7 +80,13 @@ h2{margin:0 0 12px;font-size:20px}
 </section>
 
 <section id="app" class="hidden">
-<div class="topbar"><span id="who"></span><button id="logoutBtn">تسجيل خروج</button></div>
+<div class="topbar"><span id="who"></span><span><button id="changePassBtn">تغيير كلمة السر</button> <button id="logoutBtn">تسجيل خروج</button></span></div>
+<div id="changePassBox" class="hidden" style="margin:10px 0">
+<input id="curPass" type="password" placeholder="كلمة السر الحالية" autocomplete="current-password">
+<input id="newPass2" type="password" placeholder="كلمة السر الجديدة" autocomplete="new-password">
+<input id="newPass3" type="password" placeholder="اكتب الجديدة تاني للتأكيد" autocomplete="new-password">
+<button id="saveChangePassBtn" class="btn">حفظ كلمة السر الجديدة</button>
+<div id="changePassMsg"></div></div>
 <div class="card total">
 <div class="lbl">إجمالي الفلوس المجنبة</div>
 <div class="amt" id="totalAmt">٠ جنيه</div>
@@ -179,6 +185,20 @@ $('signupBtn').onclick = async () => {
   else showAuthOk('الحساب اتعمل ✅ ادّي نفس الإيميل وكلمة السر للي هيشتغل معاك.');
 };
 $('logoutBtn').onclick = () => sb.auth.signOut();
+$('changePassBtn').onclick = () => $('changePassBox').classList.toggle('hidden');
+$('saveChangePassBtn').onclick = async () => {
+  const msg=$('changePassMsg'); msg.style.cssText='margin-top:8px;font-weight:700';
+  const cur=$('curPass').value, p1=$('newPass2').value, p2=$('newPass3').value;
+  if(!cur){ msg.style.color='#b91c1c'; msg.textContent='اكتب كلمة السر الحالية الأول.'; return; }
+  if(!p1 || p1.length<6){ msg.style.color='#b91c1c'; msg.textContent='كلمة السر الجديدة لازم 6 حروف أو أرقام على الأقل.'; return; }
+  if(p1!==p2){ msg.style.color='#b91c1c'; msg.textContent='كلمة السر الجديدة مش زي التأكيد، اكتبهم زي بعض.'; return; }
+  const { data:{user} } = await sb.auth.getUser();
+  const { error:err1 } = await sb.auth.signInWithPassword({email:user.email,password:cur});
+  if (err1){ msg.style.color='#b91c1c'; msg.textContent='كلمة السر الحالية غلط.'; return; }
+  const { error } = await sb.auth.updateUser({password:p1});
+  if (error){ msg.style.color='#b91c1c'; msg.textContent=authError(error); }
+  else { msg.style.color='#15803d'; msg.textContent='اتغيرت كلمة السر ✅ ادّي الجديدة للي بيشتغل معاك على نفس الحساب.'; $('curPass').value=$('newPass2').value=$('newPass3').value=''; }
+};
 $('resetBtn').onclick = async () => {
   showAuthErr(''); showAuthOk('');
   const email=$('email').value.trim();
