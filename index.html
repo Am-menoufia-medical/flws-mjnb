@@ -74,6 +74,8 @@ h2{margin:0 0 12px;font-size:20px}
 <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password">
 <button id="loginBtn" class="btn" style="font-size:19px;padding:16px">✅ دخول بحسابي</button>
 <button id="signupBtn" class="btn2">أول مرة بس: إنشاء حساب جديد</button>
+<button id="resetBtn" class="btn2">نسيت كلمة السر؟ ابعتلي رابط تعيين جديدة على الإيميل</button>
+<div id="newPassBox" class="hidden"><input id="newPass" type="password" placeholder="كلمة السر الجديدة" autocomplete="new-password"><button id="savePassBtn" class="btn">حفظ كلمة السر الجديدة</button></div>
 <p style="color:var(--muted);line-height:1.8;margin:12px 0 0">لو عملت حساب قبل كده، اكتب الإيميل وكلمة السر ودوس «دخول بحسابي» بس. «إنشاء حساب جديد» دي لأول مرة فقط، ولو دوستها وانت عندك حساب هيقولك الحساب موجود. واللي هيشتغل معاك يدخل بنفس البيانات من زرار «دخول بحسابي».</p>
 </section>
 
@@ -177,6 +179,22 @@ $('signupBtn').onclick = async () => {
   else showAuthOk('الحساب اتعمل ✅ ادّي نفس الإيميل وكلمة السر للي هيشتغل معاك.');
 };
 $('logoutBtn').onclick = () => sb.auth.signOut();
+$('resetBtn').onclick = async () => {
+  showAuthErr(''); showAuthOk('');
+  const email=$('email').value.trim();
+  if(!email){ showAuthErr('اكتب الإيميل الأول.'); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email,{redirectTo: location.origin+location.pathname});
+  if (error) showAuthErr(authError(error));
+  else showAuthOk('بعتنا رابط تعيين كلمة سر جديدة على الإيميل ✅ افتحه من نفس التليفون واكتب كلمة سر جديدة.');
+};
+$('savePassBtn').onclick = async () => {
+  const p=$('newPass').value;
+  if(!p || p.length<6){ showAuthErr('كلمة السر الجديدة لازم 6 حروف أو أرقام على الأقل.'); return; }
+  const { error } = await sb.auth.updateUser({password:p});
+  if (error) showAuthErr(authError(error));
+  else { showAuthOk('اتغيرت كلمة السر ✅ ادّي الجديدة للي بيشتغل معاك.'); $('newPassBox').classList.add('hidden'); }
+};
+sb.auth.onAuthStateChange((event)=>{ if(event==='PASSWORD_RECOVERY'){ $('newPassBox').classList.remove('hidden'); showAuthOk('اكتب كلمة السر الجديدة ودوس حفظ.'); } });
 
 async function applyData(d){
   tabs = (d && Array.isArray(d.tabs)) ? d.tabs : [];
