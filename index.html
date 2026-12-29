@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فلوس مجنبة</title>
+<meta name="description" content="جنّب فلوسك في تبويبات بأسماء، وضيف واخصم من كل واحد لوحده، بحساب مشترك يتزامن بين الأجهزة.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b4f4a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#eef4f3;--card:#fff;--text:#0f172a;--muted:#5b6b7c;--line:#dbe5e3;--accent:#0f766e;--accent2:#155e75;--danger:#dc2626;--shadow:0 3px 14px rgba(15,60,55,.10)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:radial-gradient(700px 300px at 85% -60px,rgba(45,212,191,.45),transparent 60%),radial-gradient(500px 240px at 8% 0,rgba(251,191,36,.28),transparent 55%),linear-gradient(135deg,#0b4f4a,#155e75 55%,#1e3a8a);color:#fff;padding:22px 16px 18px;text-align:center}
+header h1{margin:0 0 4px;font-size:clamp(26px,6vw,38px)}
+header p{margin:0;opacity:.95;font-size:15px}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.total{text-align:center}
+.total .lbl{color:var(--muted);font-weight:700}
+.total .amt{font-size:clamp(34px,9vw,48px);font-weight:900;color:var(--accent);margin:4px 0}
+input{width:100%;padding:13px 14px;font-size:16px;border:2px solid var(--line);border-radius:12px;outline:none;font-family:inherit;margin-bottom:10px;background:#fff;color:var(--text)}
+input:focus{border-color:var(--accent)}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;font-weight:800}
+.btn{width:100%;padding:14px;font-size:17px;color:#fff;background:linear-gradient(135deg,#0b4f4a,#155e75)}
+.btn2{width:100%;padding:13px;font-size:16px;color:var(--accent);background:#e6f4f1;margin-top:8px}
+.btn:disabled,.btn2:disabled{opacity:.55}
+.err{background:#fee2e2;color:#991b1b;border-radius:12px;padding:11px 14px;font-weight:700;margin-bottom:10px;display:none;line-height:1.6}
+.ok{background:#dcfce7;color:#166534;border-radius:12px;padding:11px 14px;font-weight:700;margin-bottom:10px;display:none;line-height:1.6}
+.tabs{display:flex;gap:9px;flex-wrap:wrap}
+.tab{padding:11px 16px;border-radius:999px;background:#fff;border:2px solid var(--line);font-size:15px;color:var(--text)}
+.tab.on{background:linear-gradient(135deg,#0b4f4a,#155e75);color:#fff;border-color:transparent}
+.tab small{opacity:.85;font-weight:700}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.row>*{flex:1}
+.small{padding:11px;font-size:15px;background:#e6f4f1;color:var(--accent)}
+.small.danger{background:#fee2e2;color:var(--danger)}
+.seg{display:flex;gap:9px;margin-bottom:12px}
+.seg button{flex:1;padding:14px;font-size:17px;background:#eef4f3;color:var(--muted);border:2px solid var(--line)}
+.seg button.on-add{background:#dcfce7;color:#166534;border-color:#86efac}
+.seg button.on-sub{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.bal{text-align:center;margin-bottom:6px}
+.bal .amt{font-size:34px;font-weight:900}
+.mov{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:flex-start}
+.mov:last-child{border-bottom:0}
+.mov .lab{font-weight:800;word-break:break-word}
+.mov .when{color:var(--muted);font-size:13px;margin-top:2px}
+.mov .val{font-weight:900;white-space:nowrap;text-align:left}
+.mov .after{color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap;text-align:left}
+.plus{color:#16a34a}.minus{color:var(--danger)}
+.del{background:none;color:var(--danger);font-size:18px;padding:2px 6px}
+.empty{text-align:center;color:var(--muted);line-height:1.9;padding:18px 8px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;color:var(--muted);font-size:14px;font-weight:700;word-break:break-all}
+.topbar button{background:#fff;border:2px solid var(--line);padding:8px 14px;color:var(--danger);white-space:nowrap}
+#installBtn{display:none;width:100%;padding:14px;font-size:16px;color:#fff;background:linear-gradient(135deg,#b45309,#d97706);margin-bottom:14px}
+h2{margin:0 0 12px;font-size:20px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>💰 فلوس مجنبة</h1>
+<p>جنّب لكل حاجة لوحدها، وضيف واخصم من كل تبويب</p>
+</header>
+<main>
+<button id="installBtn">📲 ثبّت التطبيق على الهاتف</button>
+
+<section id="authCard" class="card">
+<h2>تسجيل الدخول</h2>
+<div id="authErr" class="err"></div>
+<div id="authOk" class="ok"></div>
+<input id="email" type="email" placeholder="الإيميل" autocomplete="email">
+<input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password">
+<button id="loginBtn" class="btn">دخول</button>
+<button id="signupBtn" class="btn2">إنشاء حساب جديد</button>
+<p style="color:var(--muted);line-height:1.8;margin:12px 0 0">أول مرة؟ اعمل حساب بالإيميل وكلمة السر، وبعدين ادّي نفس البيانات للي هيشتغل معاك على نفس الحساب، وهتشوفوا نفس التبويبات والأرصدة.</p>
+</section>
+
+<section id="app" class="hidden">
+<div class="topbar"><span id="who"></span><button id="logoutBtn">تسجيل خروج</button></div>
+<div class="card total">
+<div class="lbl">إجمالي الفلوس المجنبة</div>
+<div class="amt" id="totalAmt">٠ جنيه</div>
+</div>
+
+<div class="card">
+<h2>التبويبات</h2>
+<div id="tabs" class="tabs"></div>
+<div id="noTabs" class="empty hidden">لسه مفيش تبويبات 🌱<br>ضيف أول تبويب باسم الحاجة اللي بتجنب لها، زي «مصاريف البيت» أو «عربية».</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<div class="row">
+<input id="newName" placeholder="اسم التبويب الجديد" style="flex:2">
+<input id="newAmt" type="number" inputmode="decimal" min="0" placeholder="مبلغ ابتدائي (اختياري)">
+</div>
+<button id="addTabBtn" class="btn">➕ ضيف تبويب</button>
+</div>
+
+<div id="tabCard" class="card hidden">
+<div class="bal">
+<div id="tabName" style="font-weight:900;font-size:20px"></div>
+<div class="amt" id="tabBal"></div>
+</div>
+<div class="row" style="margin-bottom:14px">
+<button id="renameBtn" class="small">✏️ تغيير الاسم</button>
+<button id="deleteTabBtn" class="small danger">🗑️ حذف التبويب</button>
+</div>
+<div class="seg">
+<button id="segAdd" class="on-add">➕ أضيف فلوس</button>
+<button id="segSub">➖ أخصم فلوس</button>
+</div>
+<div id="movErr" class="err"></div>
+<input id="movLabel" placeholder="اسم الحاجة (زي: مرتب، دفعت فاتورة)">
+<input id="movAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ بالجنيه">
+<button id="movBtn" class="btn">سجّل الحركة</button>
+<h2 style="margin-top:20px">سجل الحركات</h2>
+<div id="movs"></div>
+<div id="noMovs" class="empty hidden">مفيش حركات لسه في التبويب ده.</div>
+</div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://rjqulxswpyqmabumxdkw.supabase.co', SUPABASE_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJqcXVseHN3cHlxbWFidW14ZGt3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDE0MzgsImV4cCI6MjExNDExNzQzOH0.O4PdSQ83V_VOkdLKftTH2Bt2Ofl0lGfcC8wARzqzsxE';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
+const $ = id => document.getElementById(id);
+const fmt = n => (Math.round(n*100)/100).toLocaleString('ar-EG') + ' جنيه';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+let user = null, tabs = [], selId = null, movType = 'add', channel = null, lastSaved = '';
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  $('installBtn').style.display = 'block';
+});
+$('installBtn').onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  $('installBtn').style.display = 'none';
+};
+
+function authError(e){
+  const m = (e && e.message || '').toLowerCase();
+  if (m.includes('invalid login credentials')) return 'الإيميل أو كلمة السر غلط.';
+  if (m.includes('already registered') || m.includes('already exists')) return 'الإيميل ده مسجل قبل كده، دوس «دخول».';
+  if (m.includes('password')) return 'كلمة السر ضعيفة، خليها ٦ حروف أو أكتر.';
+  if (m.includes('invalid email') || m.includes('unable to validate email')) return 'الإيميل مش مظبوط، اتأكد منه.';
+  if (m.includes('email not confirmed')) return 'الحساب محتاج تأكيد الإيميل الأول، افتح رسالة التأكيد وبعدين سجل دخول.';
+  if (m.includes('rate limit') || m.includes('too many')) return 'محاولات كتير، استنى شوية وجرب تاني.';
+  if (m.includes('fetch') || m.includes('network')) return 'مفيش نت، اتأكد من الاتصال وجرب تاني.';
+  return 'حصلت مشكلة، جرب تاني.';
+}
+function showAuthErr(t){ $('authErr').textContent=t; $('authErr').style.display=t?'block':'none'; }
+function showAuthOk(t){ $('authOk').textContent=t; $('authOk').style.display=t?'block':'none'; }
+
+$('loginBtn').onclick = async () => {
+  showAuthErr(''); showAuthOk('');
+  const { error } = await sb.auth.signInWithPassword({email:$('email').value.trim(), password:$('pass').value});
+  if (error) showAuthErr(authError(error));
+};
+$('signupBtn').onclick = async () => {
+  showAuthErr(''); showAuthOk('');
+  const { data, error } = await sb.auth.signUp({email:$('email').value.trim(), password:$('pass').value});
+  if (error) { showAuthErr(authError(error)); return; }
+  if (!data.session) showAuthOk('اتعمل الحساب ✅ أكّد الإيميل من الرسالة اللي وصلتك لو طلب، وبعدين سجل دخول. وادّي نفس الإيميل وكلمة السر للي هيشتغل معاك.');
+  else showAuthOk('الحساب اتعمل ✅ ادّي نفس الإيميل وكلمة السر للي هيشتغل معاك.');
+};
+$('logoutBtn').onclick = () => sb.auth.signOut();
+
+async function applyData(d){
+  tabs = (d && Array.isArray(d.tabs)) ? d.tabs : [];
+  if (!tabs.find(t => t.id === selId)) selId = tabs.length ? tabs[0].id : null;
+  render();
+}
+async function loadData(){
+  const { data, error } = await sb.from('user_data').select('data').eq('user_id', user.id).maybeSingle();
+  if (error) { alert('مش قادر أجيب البيانات، اتأكد من النت.'); return; }
+  lastSaved = JSON.stringify(data ? data.data : {tabs:[]});
+  applyData(data ? data.data : {tabs:[]});
+}
+function subscribe(){
+  if (channel) { sb.removeChannel(channel); channel = null; }
+  channel = sb.channel('user_data-' + user.id)
+    .on('postgres_changes', {event:'*', schema:'public', table:'user_data', filter:'user_id=eq.' + user.id}, payload => {
+      const d = payload.new && payload.new.data;
+      if (!d) return;
+      if (JSON.stringify(d) === lastSaved) return; // صدى حفظنا نفسه
+      lastSaved = JSON.stringify(d);
+      applyData(d);
+    })
+    .subscribe();
+}
+function onUser(u){
+  user = u;
+  if (!u) {
+    if (channel) { sb.removeChannel(channel); channel = null; }
+    $('authCard').classList.remove('hidden');
+    $('app').classList.add('hidden');
+    tabs = []; selId = null;
+    return;
+  }
+  $('authCard').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('who').textContent = u.email;
+  loadData();
+  subscribe();
+}
+sb.auth.onAuthStateChange((event, session) => onUser(session ? session.user : null));
+sb.auth.getSession().then(({data}) => onUser(data.session ? data.session.user : null));
+
+async function save(){
+  if (!user) return;
+  const data = {tabs};
+  lastSaved = JSON.stringify(data);
+  const { error } = await sb.from('user_data').upsert({user_id:user.id, data, updated_at:new Date().toISOString()});
+  if (error) alert('الحفظ فشل، اتأكد من النت وجرب تاني.');
+}
+const bal = t => t.movs.reduce((s,m) => s + (m.type==='add' ? m.amount : -m.amount), 0);
+const sel = () => tabs.find(t => t.id === selId);
+
+function render(){
+  $('totalAmt').textContent = fmt(tabs.reduce((s,t)=>s+bal(t),0));
+  $('noTabs').classList.toggle('hidden', tabs.length>0);
+  $('tabs').innerHTML = tabs.map(t =>
+    `<button class="tab ${t.id===selId?'on':''}" data-id="${t.id}">${escapeHtml(t.name)} <small>(${fmt(bal(t))})</small></button>`
+  ).join('');
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => { selId = b.dataset.id; render(); });
+  const t = sel();
+  $('tabCard').classList.toggle('hidden', !t);
+  if (!t) return;
+  $('tabName').textContent = t.name;
+  $('tabBal').textContent = fmt(bal(t));
+  let run = 0;
+  const rows = [...t.movs].sort((a,b)=>a.ts-b.ts).map(m => {
+    run += m.type==='add' ? m.amount : -m.amount;
+    return {...m, after: run};
+  }).reverse();
+  $('noMovs').classList.toggle('hidden', rows.length>0);
+  $('movs').innerHTML = rows.map(m => `
+    <div class="mov">
+      <div>
+        <div class="lab">${escapeHtml(m.label)}</div>
+        <div class="when">${new Date(m.ts).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}</div>
+      </div>
+      <div>
+        <div class="val ${m.type==='add'?'plus':'minus'}">${m.type==='add'?'+':'−'} ${fmt(m.amount)}</div>
+        <div class="after">الرصيد: ${fmt(m.after)}</div>
+      </div>
+      <button class="del" data-mid="${m.id}" title="حذف الحركة">🗑️</button>
+    </div>`).join('');
+  document.querySelectorAll('.del').forEach(b => b.onclick = async () => {
+    if (!confirm('تحذف الحركة دي؟ الرصيد هيتظبط لوحده.')) return;
+    t.movs = t.movs.filter(m => m.id !== b.dataset.mid);
+    await save();
+  });
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+$('addTabBtn').onclick = async () => {
+  const name = $('newName').value.trim();
+  const amt = parseFloat($('newAmt').value) || 0;
+  if (!name) { alert('اكتب اسم التبويب الأول.'); return; }
+  if (amt < 0) { alert('المبلغ الابتدائي مينفعش يبقى بالسالب.'); return; }
+  const t = {id: uid(), name, movs: amt>0 ? [{id:uid(), type:'add', label:'مبلغ ابتدائي', amount:amt, ts:Date.now()}] : []};
+  tabs.push(t); selId = t.id;
+  $('newName').value=''; $('newAmt').value='';
+  render(); await save();
+};
+$('renameBtn').onclick = async () => {
+  const t = sel(); if (!t) return;
+  const name = prompt('الاسم الجديد للتبويب:', t.name);
+  if (name === null) return;
+  if (!name.trim()) { alert('الاسم مينفعش يبقى فاضي.'); return; }
+  t.name = name.trim(); render(); await save();
+};
+$('deleteTabBtn').onclick = async () => {
+  const t = sel(); if (!t) return;
+  const b = bal(t);
+  const warn = b !== 0 ? `\nخلي بالك: التبويب فيه رصيد ${fmt(b)} هيتمسح معاه.` : '';
+  if (!confirm(`تحذف تبويب «${t.name}» بكل حركاته؟${warn}`)) return;
+  tabs = tabs.filter(x => x.id !== t.id);
+  selId = tabs.length ? tabs[0].id : null;
+  render(); await save();
+};
+function setType(type){
+  movType = type;
+  $('segAdd').className = type==='add' ? 'on-add' : '';
+  $('segSub').className = type==='sub' ? 'on-sub' : '';
+}
+$('segAdd').onclick = () => setType('add');
+$('segSub').onclick = () => setType('sub');
+$('movBtn').onclick = async () => {
+  const t = sel(); if (!t) return;
+  const label = $('movLabel').value.trim();
+  const amount = parseFloat($('movAmt').value);
+  const err = $('movErr');
+  const fail = msg => { err.textContent = msg; err.style.display='block'; };
+  err.style.display='none';
+  if (!label) return fail('اكتب اسم الحاجة اللي ضفتها أو خصمتها.');
+  if (!amount || amount <= 0) return fail('اكتب مبلغ أكبر من صفر.');
+  if (movType==='sub' && amount > bal(t)) return fail(`مينفعش تخصم ${fmt(amount)} والرصيد ${fmt(bal(t))} بس.`);
+  t.movs.push({id:uid(), type:movType, label, amount, ts:Date.now()});
+  $('movLabel').value=''; $('movAmt').value='';
+  render(); await save();
+};
+</script>
+</body>
+</html>
