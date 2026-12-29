@@ -165,7 +165,14 @@ $('loginBtn').onclick = async () => {
 $('signupBtn').onclick = async () => {
   showAuthErr(''); showAuthOk('');
   const { data, error } = await sb.auth.signUp({email:$('email').value.trim(), password:$('pass').value});
-  if (error) { showAuthErr(authError(error)); return; }
+  if (error) {
+    const m=(error.message||'').toLowerCase();
+    if (m.includes('already registered') || m.includes('already exists')) {
+      const r = await sb.auth.signInWithPassword({email:$('email').value.trim(), password:$('pass').value});
+      if (!r.error) { showAuthOk('الحساب موجود أصلًا، دخلناك عليه ✅'); return; }
+    }
+    showAuthErr(authError(error)); return;
+  }
   if (!data.session) showAuthOk('اتعمل الحساب ✅ أكّد الإيميل من الرسالة اللي وصلتك لو طلب، وبعدين سجل دخول. وادّي نفس الإيميل وكلمة السر للي هيشتغل معاك.');
   else showAuthOk('الحساب اتعمل ✅ ادّي نفس الإيميل وكلمة السر للي هيشتغل معاك.');
 };
