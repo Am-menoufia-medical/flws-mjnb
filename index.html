@@ -250,7 +250,12 @@
         </div>
 
         <!-- WhatsApp-style Chat Area -->
-        <div id="monthlyChatFeed" class="flex-1 chat-surface px-3 py-3 space-y-3 pb-28"></div>
+        <div class="px-3 py-2 flex gap-2 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+<input id="monthlySearch" type="search" placeholder="🔍 ابحث بكلمة مفتاحية" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+<input id="monthlySearchDate" type="date" class="px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+<button id="monthlySearchClear" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">مسح</button>
+</div>
+<div id="monthlyChatFeed" class="flex-1 chat-surface px-3 py-3 space-y-3 pb-28"></div>
 
         <!-- Fixed Chat Composer above Bottom Nav -->
         <div class="fixed bottom-[64px] left-1/2 -translate-x-1/2 w-full max-w-2xl z-20 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-3 py-2.5">
@@ -1299,8 +1304,8 @@
                 <div class="space-y-2">
                   ${pending.map((item, idx) => `
                     <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 px-3 py-2">
-                      <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
-                        <input type="checkbox" data-item-toggle="${esc(grp.id)}:${esc(item.id)}" class="w-4 h-4 accent-brand-600 rounded shrink-0" /><input type="checkbox" data-item-select="${esc(grp.id)}:${esc(item.id)}" class="hidden w-4 h-4 accent-rose-600 shrink-0" />
+                      <input type="checkbox" data-item-select="${esc(grp.id)}:${esc(item.id)}" class="hidden w-5 h-5 accent-rose-600 shrink-0" /><label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+                        <input type="checkbox" data-item-toggle="${esc(grp.id)}:${esc(item.id)}" class="w-4 h-4 accent-brand-600 rounded shrink-0" />
                         <span class="text-[11px] font-bold text-slate-400 w-4 shrink-0">${idx + 1}.</span>
                         <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${esc(item.text)}</span>
                       </label>
@@ -1503,7 +1508,8 @@
 
         // Group messages by day
         const groups = {};
-        data.messages.forEach(m => {
+        const _q=(document.getElementById('monthlySearch')?.value||'').trim();const _d=document.getElementById('monthlySearchDate')?.value||'';
+        data.messages.filter(m=>(!_q||m.label.includes(_q))&&(!_d||dayKey(m.date)===_d)).forEach(m => {
           const dk = dayKey(m.date);
           if (!groups[dk]) groups[dk] = [];
           groups[dk].push(m);
@@ -1729,6 +1735,8 @@
         if (window.lucide) lucide.createIcons();
       });
 
+      ['monthlySearch','monthlySearchDate'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{renderMonthly();if(window.lucide)lucide.createIcons();}));
+      document.getElementById('monthlySearchClear').addEventListener('click',()=>{document.getElementById('monthlySearch').value='';document.getElementById('monthlySearchDate').value='';renderMonthly();});
       document.getElementById('monthSelect').addEventListener('change', (e) => {
         getAcc().monthly.activeMonth = e.target.value;
         save();
