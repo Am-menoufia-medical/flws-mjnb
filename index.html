@@ -177,10 +177,10 @@ function applyLang(){
   });
   localStorage.setItem('aapocket_lang',LANG);
 }
-$('langBtn').onclick=()=>{LANG=LANG==='en'?'ar':'en';applyLang();
+$('langBtn').onclick=()=>{LANG=LANG==='en'?'ar':'en';applyLang();};
 const openDrawer=()=>{$('drawer').classList.add('open');$('overlay').classList.add('open')};
 const closeDrawer=()=>{$('drawer').classList.remove('open');$('overlay').classList.remove('open')};
-$('menuBtn').onclick=openDrawer; $('overlay').onclick=closeDrawer; $('closeDrawerBtn').onclick=closeDrawer;};
+$('menuBtn').onclick=openDrawer; $('overlay').onclick=closeDrawer; $('closeDrawerBtn').onclick=closeDrawer;
 applyLang();
 
 const fmt = n => (Math.round(n*100)/100).toLocaleString('ar-EG') + ' جنيه';
