@@ -81,6 +81,17 @@ header{position:relative}
 .progress div{height:100%;background:linear-gradient(90deg,#0f766e,#f5c542);border-radius:99px;transition:width .3s}
 .overdue{color:#b91c1c;font-weight:800}
 .mini{padding:6px 7px;flex:none;font-size:14px;border-radius:10px}
+
+#reqApp.monthlyStyle{background:#eef7f4;border-radius:24px;padding:14px}
+#reqApp.monthlyStyle .card{border-radius:26px;box-shadow:0 4px 18px rgba(120,80,20,.08)}
+.monthItem{display:flex;align-items:center;gap:12px;padding:14px 6px;border-bottom:1px solid #f0e6d2}
+.monthItem .ic{width:56px;height:56px;border-radius:16px;background:#d9efe8;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.monthItem .nm{font-size:20px;font-weight:800}
+.monthItem .meta{color:#8a7a63;font-size:14px;margin-top:3px}
+.monthItem .amt2{margin-inline-start:auto;font-size:24px;font-weight:900}
+.bottomNav{position:fixed;bottom:12px;left:12px;right:12px;background:rgba(255,255,255,.96);border-radius:26px;box-shadow:0 8px 30px rgba(0,0,0,.18);display:flex;justify-content:space-around;padding:10px 6px;z-index:40}
+.bottomNav button{background:none;border:0;font-size:15px;font-weight:800;color:#6b5d4f;padding:8px 10px;border-radius:16px}
+.bottomNav button.on{background:#d9efe8;color:#0b4f4a}
 </style>
 </head>
 <body>
@@ -151,6 +162,7 @@ header{position:relative}
 <div class="row" style="margin-bottom:14px">
 <button id="renameBtn" class="small">✏️ تغيير الاسم</button>
 <button id="initialBtn" class="small">💰 أضيف مبلغ نسيته</button>
+<div id="initialBox" class="hidden" style="background:#eef7f4;border:2px solid #0f766e;border-radius:12px;padding:14px;margin:10px 0"><input id="initialAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ اللي نسيته بالجنيه"><div class="row"><button id="initialSaveBtn" class="btn">ضيفه للرصيد</button><button id="initialCancelBtn" class="small">إلغاء</button></div></div>
 <button id="deleteTabBtn" class="small danger">🗑️ حذف التبويب</button>
 </div>
 <div class="seg">
@@ -180,6 +192,7 @@ header{position:relative}
 <button id="addReqGroupBtn" class="btn">➕ ضيف مجموعة</button></div>
 <div id="reqGroups"></div>
 </section>
+<nav id="bottomNav" class="bottomNav hidden"><button data-mode="money">🏠 الفلوس</button><button data-mode="req">📝 الطلبات</button><button data-mode="monthly">🗓️ الشهر</button></nav>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -298,7 +311,7 @@ sb.auth.onAuthStateChange((event)=>{ if(event==='PASSWORD_RECOVERY'){ $('newPass
 async function applyData(d){
   tabs = (d && Array.isArray(d.tabs)) ? d.tabs : []; reqGroups = (d && Array.isArray(d.reqGroups)) ? d.reqGroups : [];
   if (!tabs.find(t => t.id === selId)) selId = tabs.length ? tabs[0].id : null;
-  render(); renderReq();
+  render(); renderReq(); const sm=localStorage.getItem('aapocket_mode'); if(sm&&sm!=='money'&&$('reqApp').classList.contains('hidden')) setMode(sm);
 }
 async function loadData(){
   const { data, error } = await sb.from('user_data').select('data').eq('user_id', user.id).maybeSingle();
@@ -473,7 +486,9 @@ $('editSaveBtn').onclick=async()=>{
 };
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-$('initialBtn').onclick=async()=>{const t=sel();if(!t)return;const v=prompt('المبلغ اللي نسيت تضيفه في الأول للتبويب ده بالجنيه:');if(v===null)return;const amt=parseFloat(v);if(!amt||amt<=0){alert('اكتب مبلغ صح.');return;}t.movs.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),type:'add',label:'مبلغ نسيت أضيفه في الأول',amount:amt,ts:Date.now()});render();await save();};
+$('initialBtn').onclick=()=>$('initialBox').classList.toggle('hidden');
+$('initialCancelBtn').onclick=()=>$('initialBox').classList.add('hidden');
+$('initialSaveBtn').onclick=async()=>{const t=sel();if(!t)return;const amt=parseFloat($('initialAmt').value);if(!amt||amt<=0){alert('اكتب مبلغ صح.');return;}t.movs.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),type:'add',label:'مبلغ نسيت أضيفه في الأول',amount:amt,ts:Date.now()});$('initialAmt').value='';$('initialBox').classList.add('hidden');render();await save();};
 // ===== الطلبات =====
 function setMode(m){ try{localStorage.setItem('aapocket_mode',m)}catch(e){}
   reqMonthly = (m==='monthly');
@@ -481,7 +496,7 @@ function setMode(m){ try{localStorage.setItem('aapocket_mode',m)}catch(e){}
   $('reqApp').classList.toggle('hidden', m==='money' || !user);
   $('reqTitle').textContent = reqMonthly ? '🗓️ طلبات الشهر' : '📝 الطلبات';
   $('reqNewTitle').textContent = reqMonthly ? 'مجموعة طلبات شهر جديدة' : 'مجموعة طلبات جديدة';
-  renderReq(); closeDrawer();
+  $('reqApp').classList.toggle('monthlyStyle',reqMonthly); $('bottomNav').classList.toggle('hidden',!user); document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); renderReq(); closeDrawer();
 }
 $('modeMoneyBtn').onclick=()=>setMode('money');
 $('modeReqBtn').onclick=()=>setMode('req');
@@ -506,7 +521,7 @@ function renderReq(){
     const pct=g.items.length?Math.round(done/g.items.length*100):0;
     const overdue=g.reminder && new Date(g.reminder)<new Date() && g.items.some(i=>!i.done);
     const sorted=[...g.items].sort((a,b)=>(a.done-b.done)||((b.star?1:0)-(a.star?1:0)));
-    const items=sorted.map((i,idx)=>'<div class="reqItem'+(i.done?' done':'')+'"><span class="num">'+(idx+1)+'</span><input type="checkbox" data-act="toggle" data-g="'+g.id+'" data-i="'+i.id+'" '+(i.done?'checked':'')+'><span class="txt">'+esc(i.text)+'</span>'+(i.price?'<span class="price">'+fmt(+i.price)+'</span>':'')+'<button class="starBtn'+(i.star?' on':'')+'" data-act="star" data-g="'+g.id+'" data-i="'+i.id+'" title="مهم">★</button><button class="mini btn2" data-act="split" data-g="'+g.id+'" data-i="'+i.id+'" title="فنّط">✂️</button><button class="mini btn2" data-act="edit" data-g="'+g.id+'" data-i="'+i.id+'">✏️</button><button class="mini btn2" data-act="del" data-g="'+g.id+'" data-i="'+i.id+'">🗑️</button></div>').join('');
+    const items=sorted.map((i,idx)=> g.monthly ? ((idx===0||new Date(sorted[idx-1].ts||0).toDateString()!==new Date(i.ts||0).toDateString())?'<div style="font-weight:900;font-size:18px;margin:14px 4px 4px;color:#0b4f4a">'+(i.ts?new Date(i.ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}):'من غير تاريخ')+'</div>':'')+ '<div class="monthItem"><input type="checkbox" data-act="toggle" data-g="'+g.id+'" data-i="'+i.id+'" '+(i.done?'checked':'')+' style="width:24px;height:24px;accent-color:#0f766e"><div class="ic">🛒</div><div><div class="nm" style="'+(i.done?'text-decoration:line-through;color:#a08b6d':'')+'">'+esc(i.text)+'</div><div class="meta">'+esc(i.by||'')+(i.ts?' • '+new Date(i.ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):'')+'</div></div><div class="amt2">'+(i.price?fmt(+i.price):'')+'</div><button class="starBtn'+(i.star?' on':'')+'" data-act="star" data-g="'+g.id+'" data-i="'+i.id+'">★</button><button class="mini btn2" data-act="del" data-g="'+g.id+'" data-i="'+i.id+'">🗑️</button></div>' : '<div class="reqItem'+(i.done?' done':'')+'"><span class="num">'+(idx+1)+'</span><input type="checkbox" data-act="toggle" data-g="'+g.id+'" data-i="'+i.id+'" '+(i.done?'checked':'')+'><span class="txt">'+esc(i.text)+'</span>'+(i.price?'<span class="price">'+fmt(+i.price)+'</span>':'')+'<button class="starBtn'+(i.star?' on':'')+'" data-act="star" data-g="'+g.id+'" data-i="'+i.id+'" title="مهم">★</button><button class="mini btn2" data-act="split" data-g="'+g.id+'" data-i="'+i.id+'" title="فنّط">✂️</button><button class="mini btn2" data-act="edit" data-g="'+g.id+'" data-i="'+i.id+'">✏️</button><button class="mini btn2" data-act="del" data-g="'+g.id+'" data-i="'+i.id+'">🗑️</button></div>').join('');
     return '<div class="card reqGroup"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">'+esc(g.name)+'</h2><span class="price">'+fmt(total)+'</span></div>'
     +(g.budget?'<div style="color:var(--muted);margin-top:4px">الميزانية: '+fmt(g.budget)+' • '+(total<=g.budget?('الباقي: '+fmt(g.budget-total)):('<span class="overdue">عديت الميزانية بـ '+fmt(total-g.budget)+'</span>'))+'</div>':'')
     +(g.reminder?'<div class="'+(overdue?'overdue':'')+'" style="margin-top:4px">⏰ تنبيه: '+new Date(g.reminder).toLocaleString('ar-EG')+(overdue?' — عدى ولسه فيه طلبات مفتوحة':'')+'</div>':'')
@@ -522,7 +537,7 @@ function renderReq(){
     const item=g.items.find(x=>x.id===el.dataset.i);
     if(act==='toggle') el.onchange=async()=>{item.done=el.checked;renderReq();await save();};
     else el.onclick=async()=>{
-      if(act==='add'){const t=$('newItem-'+g.id).value.trim();if(!t){alert('اكتب الطلب.');return;}g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:t,price:parseFloat($('newPrice-'+g.id).value)||0,done:false,star:false});}
+      if(act==='add'){const t=$('newItem-'+g.id).value.trim();if(!t){alert('اكتب الطلب.');return;}g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:t,price:parseFloat($('newPrice-'+g.id).value)||0,done:false,star:false,by:(user?user.email.split('@')[0]:''),ts:Date.now()});}
       else if(act==='bulk'){const raw=$('bulk-'+g.id).value;const parts=raw.split(/[\n,،;]+/).map(x=>x.trim()).filter(Boolean);if(!parts.length){alert('الصق القائمة الأول.');return;}parts.forEach(t=>g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:t,price:0,done:false,star:false}));}
       else if(act==='split'){const parts=item.text.split(/[\n,،;]+/).map(x=>x.trim()).filter(Boolean);if(parts.length<2){alert('الطلب ده مش قائمة طويلة، مفيش حاجة تتفنط.');return;}g.items=g.items.filter(x=>x.id!==item.id);parts.forEach(t=>g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:t,price:0,done:false,star:false}));}
       else if(act==='star') item.star=!item.star;
@@ -534,6 +549,7 @@ function renderReq(){
     };
   });
 }
+document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 setInterval(()=>{ if(!$('reqApp').classList.contains('hidden')) renderReq(); },60000);
 </script></body>
 </html>
