@@ -71,7 +71,7 @@ header{position:relative}
 .reqGroup{border-top:5px solid #f5c542}
 .reqItem{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line)}
 .reqItem .num{font-weight:800;color:var(--accent);min-width:26px;text-align:center}
-.reqItem .txt{flex:1;font-size:17px;word-break:break-word}
+.reqItem .txt{flex:1 1 auto;min-width:90px;font-size:17px;word-break:break-word}
 .reqItem.done .txt{text-decoration:line-through;color:var(--muted)}
 .reqItem input[type=checkbox]{width:26px;height:26px;accent-color:#0f766e;flex:none}
 .starBtn{background:none;border:0;font-size:15px;padding:2px;cursor:pointer;color:#cbd5e1;line-height:1}
@@ -80,7 +80,7 @@ header{position:relative}
 .progress{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}
 .progress div{height:100%;background:linear-gradient(90deg,#0f766e,#f5c542);border-radius:99px;transition:width .3s}
 .overdue{color:#b91c1c;font-weight:800}
-.mini{padding:8px 10px;font-size:14px;border-radius:10px}
+.mini{padding:6px 7px;flex:none;font-size:14px;border-radius:10px}
 </style>
 </head>
 <body>
