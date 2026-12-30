@@ -56,13 +56,40 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;font-weigh
 #installBtn{display:none;width:100%;padding:14px;font-size:16px;color:#fff;background:linear-gradient(135deg,#b45309,#d97706);margin-bottom:14px}
 h2{margin:0 0 12px;font-size:20px}
 .hidden{display:none!important}
+#menuBtn{position:absolute;top:16px;inset-inline-start:16px;background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.5);padding:8px 14px;font-size:18px}
+header{position:relative}
+#drawer{position:fixed;top:0;inset-inline-start:0;height:100%;width:min(300px,85vw);background:#fff;z-index:50;box-shadow:0 0 30px rgba(0,0,0,.25);padding:20px 16px;transform:translateX(110%);transition:transform .25s;overflow-y:auto}
+html[dir=ltr] #drawer{transform:translateX(-110%)}
+#drawer.open{transform:translateX(0)!important}
+#drawer h2{margin-bottom:6px}
+#drawer .who{color:var(--muted);font-weight:700;word-break:break-all;margin-bottom:16px}
+#drawer button{width:100%;padding:13px;font-size:16px;margin-bottom:9px;background:#e6f4f1;color:var(--accent)}
+#drawer #logoutBtn{background:#fee2e2;color:var(--danger)}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:49;display:none}
+#overlay.open{display:block}
+.edit{background:none;font-size:17px;padding:2px 6px}
 </style>
 </head>
 <body>
 <header>
 <h1>💰 A&A Pocket</h1>
-<p id="tagline">جنّب لكل حاجة لوحدها، وضيف واخصم من كل تبويب</p><button id="langBtn" style="margin-top:10px;background:rgba(255,255,255,.18);color:#fff;padding:8px 18px;border:2px solid rgba(255,255,255,.5)">🌐 English</button>
+<p id="tagline">جنّب لكل حاجة لوحدها، وضيف واخصم من كل تبويب</p><button id="menuBtn" title="القائمة">☰</button>
 </header>
+<div id="overlay"></div>
+<aside id="drawer">
+<h2>A&A Pocket</h2>
+<div class="who" id="who"></div>
+<button id="langBtn">🌐 English</button>
+<button id="changePassBtn">تغيير كلمة السر</button>
+<div id="changePassBox" class="hidden" style="margin:6px 0 10px">
+<input id="curPass" type="password" placeholder="كلمة السر الحالية" autocomplete="current-password">
+<input id="newPass2" type="password" placeholder="كلمة السر الجديدة" autocomplete="new-password">
+<input id="newPass3" type="password" placeholder="اكتب الجديدة تاني للتأكيد" autocomplete="new-password">
+<button id="saveChangePassBtn" class="btn">حفظ كلمة السر الجديدة</button>
+<div id="changePassMsg"></div></div>
+<button id="logoutBtn">تسجيل خروج</button>
+<button id="closeDrawerBtn">✖ إغلاق</button>
+</aside>
 <main>
 <button id="installBtn">📲 ثبّت التطبيق على الهاتف</button>
 
@@ -80,13 +107,6 @@ h2{margin:0 0 12px;font-size:20px}
 </section>
 
 <section id="app" class="hidden">
-<div class="topbar"><span id="who"></span><span><button id="changePassBtn">تغيير كلمة السر</button> <button id="logoutBtn">تسجيل خروج</button></span></div>
-<div id="changePassBox" class="hidden" style="margin:10px 0">
-<input id="curPass" type="password" placeholder="كلمة السر الحالية" autocomplete="current-password">
-<input id="newPass2" type="password" placeholder="كلمة السر الجديدة" autocomplete="new-password">
-<input id="newPass3" type="password" placeholder="اكتب الجديدة تاني للتأكيد" autocomplete="new-password">
-<button id="saveChangePassBtn" class="btn">حفظ كلمة السر الجديدة</button>
-<div id="changePassMsg"></div></div>
 <div class="card total">
 <div class="lbl">إجمالي الفلوس المجنبة</div>
 <div class="amt" id="totalAmt">٠ جنيه</div>
@@ -133,7 +153,7 @@ h2{margin:0 0 12px;font-size:20px}
 const SUPABASE_URL='https://rjqulxswpyqmabumxdkw.supabase.co', SUPABASE_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJqcXVseHN3cHlxbWFidW14ZGt3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDE0MzgsImV4cCI6MjExNDExNzQzOH0.O4PdSQ83V_VOkdLKftTH2Bt2Ofl0lGfcC8wARzqzsxE';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
 const $ = id => document.getElementById(id);
-const I18N={'جنّب لكل حاجة لوحدها، وضيف واخصم من كل تبويب':'Set money aside for each thing, add and deduct per tab','📲 ثبّت التطبيق على الهاتف':'📲 Install the app on your phone','تسجيل الدخول':'Sign in','الإيميل':'Email','كلمة السر':'Password','✅ دخول بحسابي':'✅ Sign in to my account','أول مرة بس: إنشاء حساب جديد':'First time only: Create a new account','نسيت كلمة السر؟ ابعتلي رابط تعيين جديدة على الإيميل':'Forgot password? Email me a reset link','كلمة السر الجديدة':'New password','حفظ كلمة السر الجديدة':'Save new password','تغيير كلمة السر':'Change password','تسجيل خروج':'Sign out','كلمة السر الحالية':'Current password','اكتب الجديدة تاني للتأكيد':'Type the new one again to confirm','إجمالي الفلوس المجنبة':'Total money set aside','التبويبات':'Tabs','اسم التبويب الجديد':'New tab name','مبلغ ابتدائي (اختياري)':'Starting amount (optional)','➕ ضيف تبويب':'➕ Add tab','✏️ تغيير الاسم':'✏️ Rename','🗑️ حذف التبويب':'🗑️ Delete tab','➕ أضيف فلوس':'➕ Add money','➖ أخصم فلوس':'➖ Deduct money'};
+const I18N={'جنّب لكل حاجة لوحدها، وضيف واخصم من كل تبويب':'Set money aside for each thing, add and deduct per tab','📲 ثبّت التطبيق على الهاتف':'📲 Install the app on your phone','تسجيل الدخول':'Sign in','الإيميل':'Email','كلمة السر':'Password','✅ دخول بحسابي':'✅ Sign in to my account','أول مرة بس: إنشاء حساب جديد':'First time only: Create a new account','نسيت كلمة السر؟ ابعتلي رابط تعيين جديدة على الإيميل':'Forgot password? Email me a reset link','كلمة السر الجديدة':'New password','حفظ كلمة السر الجديدة':'Save new password','تغيير كلمة السر':'Change password','تسجيل خروج':'Sign out','كلمة السر الحالية':'Current password','اكتب الجديدة تاني للتأكيد':'Type the new one again to confirm','إجمالي الفلوس المجنبة':'Total money set aside','التبويبات':'Tabs','اسم التبويب الجديد':'New tab name','مبلغ ابتدائي (اختياري)':'Starting amount (optional)','➕ ضيف تبويب':'➕ Add tab','✏️ تغيير الاسم':'✏️ Rename','🗑️ حذف التبويب':'🗑️ Delete tab','➕ أضيف فلوس':'➕ Add money','➖ أخصم فلوس':'➖ Deduct money','✖ إغلاق':'✖ Close','سجل الحركات':'Movements','سجّل الحركة':'Record movement'};
 let LANG=localStorage.getItem('aapocket_lang')||'ar';
 function applyLang(){
   document.documentElement.lang=LANG; document.documentElement.dir=LANG==='en'?'ltr':'rtl';
@@ -152,7 +172,10 @@ function applyLang(){
   });
   localStorage.setItem('aapocket_lang',LANG);
 }
-$('langBtn').onclick=()=>{LANG=LANG==='en'?'ar':'en';applyLang();};
+$('langBtn').onclick=()=>{LANG=LANG==='en'?'ar':'en';applyLang();
+const openDrawer=()=>{$('drawer').classList.add('open');$('overlay').classList.add('open')};
+const closeDrawer=()=>{$('drawer').classList.remove('open');$('overlay').classList.remove('open')};
+$('menuBtn').onclick=openDrawer; $('overlay').onclick=closeDrawer; $('closeDrawerBtn').onclick=closeDrawer;};
 applyLang();
 
 const fmt = n => (Math.round(n*100)/100).toLocaleString('ar-EG') + ' جنيه';
@@ -317,8 +340,20 @@ function render(){
         <div class="val ${m.type==='add'?'plus':'minus'}">${m.type==='add'?'+':'−'} ${fmt(m.amount)}</div>
         <div class="after">الرصيد: ${fmt(m.after)}</div>
       </div>
-      <button class="del" data-mid="${m.id}" title="حذف الحركة">🗑️</button>
+      <span><button class="edit" data-mid="${m.id}" title="تعديل المبلغ">✏️</button><button class="del" data-mid="${m.id}" title="حذف الحركة">🗑️</button></span>
     </div>`).join('');
+  document.querySelectorAll('.edit').forEach(b => b.onclick = async () => {
+    const m = t.movs.find(x => x.id === b.dataset.mid); if (!m) return;
+    const v = prompt('المبلغ الصح للحركة دي:', m.amount);
+    if (v === null) return;
+    const amt = parseFloat(v);
+    if (!amt || amt <= 0) { alert('اكتب مبلغ أكبر من صفر.'); return; }
+    const old = m.amount; m.amount = amt;
+    if (bal(t) < 0) { m.amount = old; alert('التعديل ده هيخلي رصيد التبويب بالسالب، راجع المبلغ.'); return; }
+    const lab = prompt('اسم الحاجة:', m.label);
+    if (lab !== null && lab.trim()) m.label = lab.trim();
+    render(); await save();
+  });
   document.querySelectorAll('.del').forEach(b => b.onclick = async () => {
     if (!confirm('تحذف الحركة دي؟ الرصيد هيتظبط لوحده.')) return;
     t.movs = t.movs.filter(m => m.id !== b.dataset.mid);
