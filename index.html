@@ -296,7 +296,7 @@ function savedAccounts(){ try{return JSON.parse(localStorage.getItem('aapocket_a
 function storeAccount(session){
   if(!session||!session.user||!session.refresh_token) return;
   let list=savedAccounts().filter(a=>a.email!==session.user.email);
-  list.push({email:session.user.email,refresh_token:session.refresh_token});
+  list.push({email:session.user.email,access_token:session.access_token,refresh_token:session.refresh_token});
   localStorage.setItem('aapocket_accounts',JSON.stringify(list));
   renderAccounts();
 }
@@ -306,8 +306,8 @@ function renderAccounts(){
   box.querySelectorAll('.acctBtn').forEach(b=>b.onclick=async()=>{
     const a=savedAccounts().find(x=>x.email===b.dataset.email); if(!a) return;
     if(user&&user.email===a.email){closeDrawer();return;}
-    const {data,error}=await sb.auth.refreshSession({refresh_token:a.refresh_token});
-    if(error||!data.session){alert('جلسة الحساب ده انتهت، سجل دخول بيه مرة واحدة من جديد.');return;}
+    const {data,error}=await sb.auth.setSession({access_token:a.access_token,refresh_token:a.refresh_token});
+    if(error||!data.session){const r=await sb.auth.refreshSession({refresh_token:a.refresh_token}); if(r.error||!r.data.session){alert('جلسة الحساب ده انتهت، دوس «إضافة حساب تاني» وسجل دخول بيه مرة واحدة.');return;} storeAccount(r.data.session); closeDrawer(); return;}
     storeAccount(data.session); closeDrawer();
   });
 }
