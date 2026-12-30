@@ -1,632 +1,1914 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A&A Pocket</title>
-<meta name="description" content="جنّب فلوسك في تبويبات بأسماء، وضيف واخصم من كل واحد لوحده، بحساب مشترك يتزامن بين الأجهزة.">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b4f4a">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<style>
-:root{--bg:#eef4f3;--card:#fff;--text:#0f172a;--muted:#5b6b7c;--line:#dbe5e3;--accent:#0f766e;--accent2:#155e75;--danger:#dc2626;--shadow:0 3px 14px rgba(15,60,55,.10)}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
-header{background:radial-gradient(700px 300px at 85% -60px,rgba(45,212,191,.45),transparent 60%),radial-gradient(500px 240px at 8% 0,rgba(251,191,36,.28),transparent 55%),linear-gradient(135deg,#0b4f4a,#155e75 55%,#1e3a8a);color:#fff;padding:22px 16px 18px;text-align:center}
-header h1{margin:0 0 4px;font-size:clamp(26px,6vw,38px)}
-header p{margin:0;opacity:.95;font-size:15px}
-main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
-.total{text-align:center}
-.total .lbl{color:var(--muted);font-weight:700}
-.total .amt{font-size:clamp(34px,9vw,48px);font-weight:900;color:var(--accent);margin:4px 0}
-input{width:100%;padding:13px 14px;font-size:16px;border:2px solid var(--line);border-radius:12px;outline:none;font-family:inherit;margin-bottom:10px;background:#fff;color:var(--text)}
-input:focus{border-color:var(--accent)}
-button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;font-weight:800}
-.btn{width:100%;padding:14px;font-size:17px;color:#fff;background:linear-gradient(135deg,#0b4f4a,#155e75)}
-.btn2{width:100%;padding:13px;font-size:16px;color:var(--accent);background:#e6f4f1;margin-top:8px}
-.btn:disabled,.btn2:disabled{opacity:.55}
-.err{background:#fee2e2;color:#991b1b;border-radius:12px;padding:11px 14px;font-weight:700;margin-bottom:10px;display:none;line-height:1.6}
-.ok{background:#dcfce7;color:#166534;border-radius:12px;padding:11px 14px;font-weight:700;margin-bottom:10px;display:none;line-height:1.6}
-.tabs{display:flex;gap:9px;flex-wrap:wrap}
-.tab{padding:11px 16px;border-radius:999px;background:#fff;border:2px solid var(--line);font-size:15px;color:var(--text)}
-.tab.on{background:linear-gradient(135deg,#0b4f4a,#155e75);color:#fff;border-color:transparent}
-.tab small{opacity:.85;font-weight:700}
-.row{display:flex;gap:9px;flex-wrap:wrap}
-.row>*{flex:1}
-.small{padding:11px;font-size:15px;background:#e6f4f1;color:var(--accent)}
-.small.danger{background:#fee2e2;color:var(--danger)}
-.seg{display:flex;gap:9px;margin-bottom:12px}
-.seg button{flex:1;padding:14px;font-size:17px;background:#eef4f3;color:var(--muted);border:2px solid var(--line)}
-.seg button.on-add{background:#dcfce7;color:#166534;border-color:#86efac}
-.seg button.on-sub{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
-.bal{text-align:center;margin-bottom:6px}
-.bal .amt{font-size:34px;font-weight:900}
-.mov{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:flex-start}
-.mov:last-child{border-bottom:0}
-.mov .lab{font-weight:800;word-break:break-word}
-.mov .when{color:var(--muted);font-size:13px;margin-top:2px}
-.mov .val{font-weight:900;white-space:nowrap;text-align:left}
-.mov .after{color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap;text-align:left}
-.plus{color:#16a34a}.minus{color:var(--danger)}
-.del{background:none;color:var(--danger);font-size:18px;padding:2px 6px}
-.empty{text-align:center;color:var(--muted);line-height:1.9;padding:18px 8px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;color:var(--muted);font-size:14px;font-weight:700;word-break:break-all}
-.topbar button{background:#fff;border:2px solid var(--line);padding:8px 14px;color:var(--danger);white-space:nowrap}
-#installBtn{display:none;width:100%;padding:14px;font-size:16px;color:#fff;background:linear-gradient(135deg,#b45309,#d97706);margin-bottom:14px}
-h2{margin:0 0 12px;font-size:20px}
-.hidden{display:none!important}
-#menuBtn{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.5);padding:8px 14px;font-size:18px}
-header{position:relative}
-#drawer{position:fixed;top:0;left:0;height:100%;width:min(300px,85vw);background:#fff;z-index:50;box-shadow:0 0 30px rgba(0,0,0,.25);padding:20px 16px;transform:translateX(-110%);transition:transform .25s;overflow-y:auto}
-#drawer.open{transform:translateX(0)!important}
-#drawer h2{margin-bottom:6px}
-#drawer .who{color:var(--muted);font-weight:700;word-break:break-all;margin-bottom:16px}
-#drawer button{width:100%;padding:13px;font-size:16px;margin-bottom:9px;background:#e6f4f1;color:var(--accent)}
-#drawer #logoutBtn{background:#fee2e2;color:var(--danger)}
-#overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:49;display:none}
-#overlay.open{display:block}
-.edit{background:none;font-size:17px;padding:2px 6px}
-
-.reqGroup{border-top:5px solid #f5c542}
-.reqItem{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line)}
-.reqItem .num{font-weight:800;color:var(--accent);min-width:26px;text-align:center}
-.reqItem .txt{flex:1 1 auto;min-width:90px;font-size:17px;word-break:break-word}
-.reqItem.done .txt{text-decoration:line-through;color:var(--muted)}
-.reqItem input[type=checkbox]{width:26px;height:26px;accent-color:#0f766e;flex:none}
-.starBtn{background:none;border:0;font-size:15px;padding:2px;cursor:pointer;color:#cbd5e1;line-height:1}
-.starBtn.on{color:#f59e0b;text-shadow:0 0 6px rgba(245,158,11,.55)}
-.price{font-weight:800;color:#0b4f4a;white-space:nowrap}
-.progress{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}
-.progress div{height:100%;background:linear-gradient(90deg,#0f766e,#f5c542);border-radius:99px;transition:width .3s}
-.overdue{color:#b91c1c;font-weight:800}
-.mini{padding:6px 7px;flex:none;font-size:14px;border-radius:10px}
-
-#reqApp.monthlyStyle{background:#eef7f4;border-radius:24px;padding:14px}
-#reqApp.monthlyStyle .card{border-radius:26px;box-shadow:0 4px 18px rgba(120,80,20,.08)}
-.monthItem{display:flex;align-items:center;gap:12px;padding:14px 6px;border-bottom:1px solid #f0e6d2}
-.monthItem .ic{width:56px;height:56px;border-radius:16px;background:#d9efe8;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
-.monthItem .nm{font-size:20px;font-weight:800}
-.monthItem .meta{color:#8a7a63;font-size:14px;margin-top:3px}
-.monthItem .amt2{margin-inline-start:auto;font-size:24px;font-weight:900}
-.bottomNav{position:fixed;bottom:12px;left:12px;right:12px;background:rgba(255,255,255,.96);border-radius:26px;box-shadow:0 8px 30px rgba(0,0,0,.18);display:flex;justify-content:space-around;padding:10px 6px;z-index:40}
-.bottomNav button{background:none;border:0;font-size:15px;font-weight:800;color:#6b5d4f;padding:8px 10px;border-radius:16px}
-.bottomNav button.on{background:#d9efe8;color:#0b4f4a}
-
-.reqItem{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0;box-shadow:0 2px 8px rgba(11,79,74,.06)}
-.chatWrap{background:#ece5dd;border-radius:18px;padding:14px 10px;margin-top:10px}
-.chatDay{text-align:center;margin:12px 0}.chatDay span{background:#fff;border-radius:10px;padding:5px 12px;font-size:13px;color:#54656f;box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.bubble{background:#d9fdd3;border-radius:12px;padding:9px 12px;margin:6px 0 6px auto;max-width:82%;width:fit-content;box-shadow:0 1px 2px rgba(0,0,0,.13);position:relative}
-.bubble .nm{font-size:17px;font-weight:700}.bubble .meta{font-size:12px;color:#667781;text-align:left;margin-top:3px}
-.bubble .pr{font-weight:900;color:#0b4f4a}
-.chatInput{display:flex;gap:8px;margin-top:12px}.chatInput input{flex:1;border-radius:99px!important;padding:14px 16px!important}
-.chatInput button{width:52px;height:52px;border-radius:50%;background:#00a884;color:#fff;border:0;font-size:22px;flex:none}
-
-body{font-family:'Cairo','Inter',system-ui,sans-serif}
-body.dark{background:#0f1f1a;color:#e6f4f0}body.dark .card{background:#17332a;color:#e6f4f0}body.dark input,body.dark textarea,body.dark select{background:#0f2a22;color:#fff;border-color:#2a5548}
-#darkBtn{position:fixed;top:14px;inset-inline-end:14px;z-index:60;width:46px;height:46px;border-radius:50%;border:0;background:#0b785c;color:#fff;font-size:20px}
-.chatDay{position:sticky;top:8px;z-index:2}
- :root{--chat-bg:#efeae2;--chat-bubble:#dcf8c6;--chat-bubble-border:#c5e8ab;--chat-pattern:radial-gradient(rgba(11,120,92,.06) 1px,transparent 1px)}
-body.dark{--chat-bg:#0f172a;--chat-bubble:#0b5140;--chat-bubble-border:#116b55;--chat-pattern:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px)}
-.chatWrap{background-color:var(--chat-bg);background-image:var(--chat-pattern);background-size:18px 18px}
-.bubble{background-color:var(--chat-bubble);border:1px solid var(--chat-bubble-border)}
-
-.card{border-radius:22px}
-.total{background:linear-gradient(135deg,#0b785c,#065f46)!important;color:#fff}
-.tab{border-radius:99px;padding:10px 16px}
-.tab.on{background:#0b785c;color:#fff}
-.mov{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
-body.dark .mov{background:#17332a}
-.btn{background:#0b785c}
-
-.total,.total *{color:#fff!important}
-body.dark .card,body.dark .mov{color:#e6f4f0}
-body.dark .sub,body.dark small{color:#b7d8cd!important}
-
-header, .head{background:linear-gradient(270deg,#0b785c,#0f766e);color:#fff;border-radius:0 0 22px 22px}
-.card{box-shadow:0 8px 24px rgba(11,120,92,.10);border:1px solid #d5f2e8}
-#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:200;background:#0f172a;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;display:none}
-.btn,.btn2{border-radius:14px}
-input,textarea,select{border-radius:14px!important}
-
-main{max-width:672px;margin:auto;padding-bottom:96px}
-.card{border-radius:24px}
-.total{border-radius:24px;padding:22px}
-.tab{font-size:14px}
-.mov{border-radius:18px}
-#bottomNav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:672px;height:64px;background:rgba(255,255,255,.96);border-top:1px solid #e2e8f0;display:grid;grid-template-columns:1fr 1fr 1fr;z-index:50}
-body.dark #bottomNav{background:rgba(15,23,42,.96)}
-</style>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Inter:wght@400;700;900&display=swap" rel="stylesheet"></head>
-<body>
-<header>
-<h1>💰 A&A Pocket</h1>
-<p id="tagline">جنّب لكل حاجة لوحدها، وضيف واخصم من كل تبويب</p><button id="menuBtn" title="القائمة">☰</button>
-</header>
-<div id="overlay"></div>
-<aside id="drawer">
-<h2>A&A Pocket</h2>
-<div class="who" id="who"></div>
-<button id="modeMoneyBtn">💰 الفلوس المجنبة</button>
-<button id="modeReqBtn">📝 الطلبات</button>
-<button id="modeMonthlyBtn">🗓️ طلبات الشهر</button>
-<button id="langBtn">🌐 English</button>
-<button id="changePassBtn">تغيير كلمة السر</button>
-<div id="changePassBox" class="hidden" style="margin:6px 0 10px">
-<input id="curPass" type="password" placeholder="كلمة السر الحالية" autocomplete="current-password">
-<input id="newPass2" type="password" placeholder="كلمة السر الجديدة" autocomplete="new-password">
-<input id="newPass3" type="password" placeholder="اكتب الجديدة تاني للتأكيد" autocomplete="new-password">
-<button id="saveChangePassBtn" class="btn">حفظ كلمة السر الجديدة</button>
-<div id="changePassMsg"></div></div>
-<h2 style="margin-top:14px;font-size:17px">الحسابات</h2>
-<div id="accountsList"></div>
-<button id="addAccountBtn">➕ إضافة حساب تاني</button>
-<button id="csvBtn">⬇️ تصدير CSV</button>
-<button id="darkBtn2">🌙 الوضع الليلي</button>
-<button id="logoutBtn">تسجيل خروج</button>
-<button id="closeDrawerBtn">✖ إغلاق</button>
-</aside>
-<button id="darkBtn" title="الوضع الليلي">🌙</button>
-<div id="toast"></div>
-<main>
-<button id="installBtn">📲 ثبّت التطبيق على الهاتف</button>
-
-<section id="authCard" class="card">
-<div class="row"><button id="authTabLogin" class="btn">تسجيل الدخول</button><button id="authTabSignup" class="btn2">حساب جديد</button></div>
-<div id="authErr" class="err"></div>
-<div id="authOk" class="ok"></div>
-<input id="email" type="email" placeholder="الإيميل" autocomplete="email">
-<input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password">
-<button id="loginBtn" class="btn" style="font-size:19px;padding:16px">✅ دخول بحسابي</button>
-<button id="signupBtn" class="btn2">أول مرة بس: إنشاء حساب جديد</button>
-<button id="resetBtn" class="btn2">نسيت كلمة السر؟ ابعتلي رابط تعيين جديدة على الإيميل</button>
-<div id="newPassBox" class="hidden"><input id="newPass" type="password" placeholder="كلمة السر الجديدة" autocomplete="new-password"><button id="savePassBtn" class="btn">حفظ كلمة السر الجديدة</button></div>
-<p style="color:var(--muted);line-height:1.8;margin:12px 0 0">لو عملت حساب قبل كده، اكتب الإيميل وكلمة السر ودوس «دخول بحسابي» بس. «إنشاء حساب جديد» دي لأول مرة فقط، ولو دوستها وانت عندك حساب هيقولك الحساب موجود. واللي هيشتغل معاك يدخل بنفس البيانات من زرار «دخول بحسابي».</p>
-</section>
-
-<section id="app" class="hidden">
-<div class="card total">
-<div class="lbl">إجمالي الفلوس المجنبة</div>
-<div class="amt" id="totalAmt">٠ جنيه</div>
-</div>
-
-<div class="card">
-<h2>التبويبات</h2>
-<div id="tabs" class="tabs"></div>
-<div id="noTabs" class="empty hidden">لسه مفيش تبويبات 🌱<br>ضيف أول تبويب باسم الحاجة اللي بتجنب لها، زي «مصاريف البيت» أو «عربية».</div>
-<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-<div class="row">
-<input id="newName" placeholder="اسم التبويب الجديد" style="flex:2">
-<input id="newAmt" type="number" inputmode="decimal" min="0" placeholder="مبلغ ابتدائي (اختياري)">
-</div>
-<button id="addTabBtn" class="btn">➕ ضيف تبويب</button>
-</div>
-
-<div id="tabCard" class="card hidden">
-<div class="bal">
-<div id="tabName" style="font-weight:900;font-size:20px"></div>
-<div class="amt" id="tabBal"></div>
-</div>
-<div class="row" style="margin-bottom:14px">
-<button id="renameBtn" class="small">✏️ تغيير الاسم</button>
-<button id="initialBtn" class="small">💰 أضيف مبلغ نسيته</button>
-<button id="pinBtn" class="small">📌 تثبيت التبويب</button>
-<button id="transferBtn" class="small">🔄 نقل رصيد</button>
-<div id="transferBox" class="hidden" style="background:#eef7f4;border:2px solid #0f766e;border-radius:12px;padding:14px;margin:10px 0"><select id="transferTo" style="width:100%;padding:12px;border-radius:12px;margin-bottom:10px"></select><input id="transferAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ اللي هيتنقل"><div class="row"><button id="transferSaveBtn" class="btn">انقل</button><button id="transferCancelBtn" class="small">إلغاء</button></div></div>
-<div id="tabPct" style="color:var(--muted);font-weight:700;margin:6px 0"></div>
-<div id="initialBox" class="hidden" style="background:#eef7f4;border:2px solid #0f766e;border-radius:12px;padding:14px;margin:10px 0"><input id="initialAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ اللي نسيته بالجنيه"><div class="row"><button id="initialSaveBtn" class="btn">ضيفه للرصيد</button><button id="initialCancelBtn" class="small">إلغاء</button></div></div>
-<button id="deleteTabBtn" class="small danger">🗑️ حذف التبويب</button>
-</div>
-<div class="seg">
-<button id="segAdd" class="on-add">➕ أضيف فلوس</button>
-<button id="segSub">➖ أخصم فلوس</button><button id="segEdit">✏️ أعدّل مبلغ</button>
-</div>
-<div id="editBox" class="hidden" style="background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:14px;margin-top:16px">
-<h2>✏️ تعديل الحركة</h2>
-<input id="editLabel" placeholder="اسم الحاجة">
-<input id="editAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ الصح بالجنيه">
-<div class="row"><button id="editSaveBtn" class="btn">حفظ التعديل</button><button id="editCancelBtn" class="small">إلغاء</button></div>
-<div id="editErr" class="err" style="margin-top:10px"></div></div>
-<div id="movErr" class="err"></div>
-<input id="movLabel" placeholder="اسم الحاجة (زي: مرتب، دفعت فاتورة)">
-<input id="movAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ بالجنيه">
-<button id="movBtn" class="btn">سجّل الحركة</button>
-<h2 style="margin-top:20px">سجل الحركات</h2>
-<div id="movs"></div>
-<div id="noMovs" class="empty hidden">مفيش حركات لسه في التبويب ده.</div>
-</div>
-</section>
-<section id="reqApp" class="hidden">
-<div class="card total"><div class="lbl" id="reqTitle">📝 الطلبات</div><div class="amt" id="reqTotal">٠ جنيه</div><div style="color:#d7f0ea" id="reqSub"></div></div>
-<div class="card"><h2 id="reqNewTitle">مجموعة طلبات جديدة</h2>
-<input id="reqGroupName" placeholder="اسم المجموعة، زي طلبات البيت">
-<div class="row"><input id="reqGroupBudget" type="number" inputmode="decimal" min="0" placeholder="ميزانية المجموعة (اختياري)"><input id="reqGroupReminder" type="datetime-local"></div>
-<button id="addReqGroupBtn" class="btn">➕ ضيف مجموعة</button></div>
-<div id="reqGroups"></div>
-</section>
-<nav id="bottomNav" class="bottomNav hidden"><button data-mode="money">🏠 الفلوس</button><button data-mode="req">📝 الطلبات</button><button data-mode="monthly">🗓️ الشهر</button></nav>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL='https://rjqulxswpyqmabumxdkw.supabase.co', SUPABASE_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJqcXVseHN3cHlxbWFidW14ZGt3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDE0MzgsImV4cCI6MjExNDExNzQzOH0.O4PdSQ83V_VOkdLKftTH2Bt2Ofl0lGfcC8wARzqzsxE';
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
-const $ = id => document.getElementById(id);
-const I18N={'جنّب لكل حاجة لوحدها، وضيف واخصم من كل تبويب':'Set money aside for each thing, add and deduct per tab','📲 ثبّت التطبيق على الهاتف':'📲 Install the app on your phone','تسجيل الدخول':'Sign in','الإيميل':'Email','كلمة السر':'Password','✅ دخول بحسابي':'✅ Sign in to my account','أول مرة بس: إنشاء حساب جديد':'First time only: Create a new account','نسيت كلمة السر؟ ابعتلي رابط تعيين جديدة على الإيميل':'Forgot password? Email me a reset link','كلمة السر الجديدة':'New password','حفظ كلمة السر الجديدة':'Save new password','تغيير كلمة السر':'Change password','تسجيل خروج':'Sign out','كلمة السر الحالية':'Current password','اكتب الجديدة تاني للتأكيد':'Type the new one again to confirm','إجمالي الفلوس المجنبة':'Total money set aside','التبويبات':'Tabs','اسم التبويب الجديد':'New tab name','مبلغ ابتدائي (اختياري)':'Starting amount (optional)','➕ ضيف تبويب':'➕ Add tab','✏️ تغيير الاسم':'✏️ Rename','🗑️ حذف التبويب':'🗑️ Delete tab','➕ أضيف فلوس':'➕ Add money','➖ أخصم فلوس':'➖ Deduct money','✖ إغلاق':'✖ Close','سجل الحركات':'Movements','سجّل الحركة':'Record movement'};
-let LANG=localStorage.getItem('aapocket_lang')||'ar';
-function applyLang(){
-  document.documentElement.lang=LANG; document.documentElement.dir=LANG==='en'?'ltr':'rtl';
-  $('langBtn').textContent=LANG==='en'?'🌐 العربية':'🌐 English';
-  document.querySelectorAll('body *').forEach(el=>{
-    if(el.id==='langBtn')return;
-    if(el.children.length===0 && el.textContent.trim() && !/[\d٠-٩]/.test(el.textContent)){
-      if(!el.dataset.ar) el.dataset.ar=el.textContent;
-      const ar=el.dataset.ar.trim();
-      el.textContent=LANG==='en'?(I18N[ar]||el.dataset.ar):el.dataset.ar;
-    }
-    if(el.placeholder){
-      if(!el.dataset.arPh) el.dataset.arPh=el.placeholder;
-      el.placeholder=LANG==='en'?(I18N[el.dataset.arPh]||el.dataset.arPh):el.dataset.arPh;
-    }
-  });
-  localStorage.setItem('aapocket_lang',LANG);
-}
-$('langBtn').onclick=()=>{LANG=LANG==='en'?'ar':'en';applyLang();};
-const openDrawer=()=>{$('drawer').classList.add('open');$('overlay').classList.add('open')};
-const closeDrawer=()=>{$('drawer').classList.remove('open');$('overlay').classList.remove('open')};
-$('menuBtn').onclick=openDrawer; $('overlay').onclick=closeDrawer; $('closeDrawerBtn').onclick=closeDrawer;
-applyLang();
-
-const fmt = n => (Math.round(n*100)/100).toLocaleString('ar-EG') + ' جنيه';
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
-let user = null, tabs = [], reqGroups = [], reqMonthly = false, selId = null, movType = 'add', channel = null, lastSaved = '';
-
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  deferredPrompt = e;
-  $('installBtn').style.display = 'block';
-});
-$('installBtn').onclick = async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  $('installBtn').style.display = 'none';
-};
-
-function authError(e){
-  const m = (e && e.message || '').toLowerCase();
-  if (m.includes('invalid login credentials')) return 'الإيميل أو كلمة السر غلط.';
-  if (m.includes('already registered') || m.includes('already exists')) return 'الإيميل ده مسجل قبل كده، دوس «دخول».';
-  if (m.includes('password')) return 'كلمة السر ضعيفة، خليها ٦ حروف أو أكتر.';
-  if (m.includes('invalid email') || m.includes('unable to validate email')) return 'الإيميل مش مظبوط، اتأكد منه.';
-  if (m.includes('email not confirmed')) return 'الحساب محتاج تأكيد الإيميل الأول، افتح رسالة التأكيد وبعدين سجل دخول.';
-  if (m.includes('rate limit') || m.includes('too many')) return 'محاولات كتير، استنى شوية وجرب تاني.';
-  if (m.includes('fetch') || m.includes('network')) return 'مفيش نت، اتأكد من الاتصال وجرب تاني.';
-  return 'حصلت مشكلة، جرب تاني.';
-}
-function showAuthErr(t){ $('authErr').textContent=t; $('authErr').style.display=t?'block':'none'; }
-function showAuthOk(t){ $('authOk').textContent=t; $('authOk').style.display=t?'block':'none'; }
-
-$('loginBtn').onclick = async () => {
-  showAuthErr(''); showAuthOk('');
-  const { error } = await sb.auth.signInWithPassword({email:$('email').value.trim(), password:$('pass').value});
-  if (error) showAuthErr(authError(error));
-};
-$('signupBtn').onclick = async () => {
-  showAuthErr(''); showAuthOk('');
-  const { data, error } = await sb.auth.signUp({email:$('email').value.trim(), password:$('pass').value});
-  if (error) {
-    const m=(error.message||'').toLowerCase();
-    if (m.includes('already registered') || m.includes('already exists')) {
-      const r = await sb.auth.signInWithPassword({email:$('email').value.trim(), password:$('pass').value});
-      if (!r.error) { showAuthOk('الحساب موجود أصلًا، دخلناك عليه ✅'); return; }
-    }
-    showAuthErr(authError(error)); return;
-  }
-  if (!data.session) showAuthOk('اتعمل الحساب ✅ أكّد الإيميل من الرسالة اللي وصلتك لو طلب، وبعدين سجل دخول. وادّي نفس الإيميل وكلمة السر للي هيشتغل معاك.');
-  else showAuthOk('الحساب اتعمل ✅ ادّي نفس الإيميل وكلمة السر للي هيشتغل معاك.');
-};
-$('logoutBtn').onclick = async () => { if(user){ localStorage.setItem('aapocket_accounts',JSON.stringify(savedAccounts().filter(a=>a.email!==user.email))); } closeDrawer(); await sb.auth.signOut(); };
-$('changePassBtn').onclick = () => $('changePassBox').classList.toggle('hidden');
-$('saveChangePassBtn').onclick = async () => {
-  const msg=$('changePassMsg'); msg.style.cssText='margin-top:8px;font-weight:700';
-  const cur=$('curPass').value, p1=$('newPass2').value, p2=$('newPass3').value;
-  if(!cur){ msg.style.color='#b91c1c'; msg.textContent='اكتب كلمة السر الحالية الأول.'; return; }
-  if(!p1 || p1.length<6){ msg.style.color='#b91c1c'; msg.textContent='كلمة السر الجديدة لازم 6 حروف أو أرقام على الأقل.'; return; }
-  if(p1!==p2){ msg.style.color='#b91c1c'; msg.textContent='كلمة السر الجديدة مش زي التأكيد، اكتبهم زي بعض.'; return; }
-  const { data:{user} } = await sb.auth.getUser();
-  const { error:err1 } = await sb.auth.signInWithPassword({email:user.email,password:cur});
-  if (err1){ msg.style.color='#b91c1c'; msg.textContent='كلمة السر الحالية غلط.'; return; }
-  const { error } = await sb.auth.updateUser({password:p1});
-  if (error){ msg.style.color='#b91c1c'; msg.textContent=authError(error); }
-  else { msg.style.color='#15803d'; msg.textContent='اتغيرت كلمة السر ✅ ادّي الجديدة للي بيشتغل معاك على نفس الحساب.'; $('curPass').value=$('newPass2').value=$('newPass3').value=''; }
-};
-$('resetBtn').onclick = async () => {
-  showAuthErr(''); showAuthOk('');
-  const email=$('email').value.trim();
-  if(!email){ showAuthErr('اكتب الإيميل الأول.'); return; }
-  const { error } = await sb.auth.resetPasswordForEmail(email,{redirectTo: location.origin+location.pathname});
-  if (error) showAuthErr(authError(error));
-  else showAuthOk('بعتنا رابط تعيين كلمة سر جديدة على الإيميل ✅ افتحه من نفس التليفون واكتب كلمة سر جديدة.');
-};
-$('savePassBtn').onclick = async () => {
-  const p=$('newPass').value;
-  if(!p || p.length<6){ showAuthErr('كلمة السر الجديدة لازم 6 حروف أو أرقام على الأقل.'); return; }
-  const { error } = await sb.auth.updateUser({password:p});
-  if (error) showAuthErr(authError(error));
-  else { showAuthOk('اتغيرت كلمة السر ✅ ادّي الجديدة للي بيشتغل معاك.'); $('newPassBox').classList.add('hidden'); }
-};
-sb.auth.onAuthStateChange((event)=>{ if(event==='PASSWORD_RECOVERY'){ $('newPassBox').classList.remove('hidden'); showAuthOk('اكتب كلمة السر الجديدة ودوس حفظ.'); } });
-
-async function applyData(d){
-  tabs = (d && Array.isArray(d.tabs)) ? d.tabs : []; reqGroups = (d && Array.isArray(d.reqGroups)) ? d.reqGroups : [];
-  if (!tabs.find(t => t.id === selId)) selId = tabs.length ? tabs[0].id : null;
-  render(); renderReq();
-}
-async function loadData(){
-  const { data, error } = await sb.from('user_data').select('data').eq('user_id', user.id).maybeSingle();
-  if (error) { alert('مش قادر أجيب البيانات، اتأكد من النت.'); return; }
-  lastSaved = JSON.stringify(data ? data.data : {tabs:[]});
-  applyData(data ? data.data : {tabs:[]});
-}
-function subscribe(){
-  if (channel) { sb.removeChannel(channel); channel = null; }
-  channel = sb.channel('user_data-' + user.id)
-    .on('postgres_changes', {event:'*', schema:'public', table:'user_data', filter:'user_id=eq.' + user.id}, payload => {
-      const d = payload.new && payload.new.data;
-      if (!d) return;
-      if (JSON.stringify(d) === lastSaved) return; // صدى حفظنا نفسه
-      lastSaved = JSON.stringify(d);
-      applyData(d);
-    })
-    .subscribe();
-}
-function savedAccounts(){ try{return JSON.parse(localStorage.getItem('aapocket_accounts')||'[]')}catch(e){return[]} }
-function storeAccount(session){
-  if(!session||!session.user||!session.refresh_token) return;
-  let list=savedAccounts().filter(a=>a.email!==session.user.email);
-  list.push({email:session.user.email,access_token:session.access_token,refresh_token:session.refresh_token});
-  localStorage.setItem('aapocket_accounts',JSON.stringify(list));
-  renderAccounts();
-}
-function renderAccounts(){
-  const list=savedAccounts(); const box=$('accountsList'); if(!box) return;
-  box.innerHTML=list.map(a=>'<button data-email="'+a.email+'" class="acctBtn" style="'+(user&&user.email===a.email?'background:#0b4f4a;color:#fff':'')+'">'+(user&&user.email===a.email?'✅ ':'👤 ')+a.email+'</button>').join('')||'<div style="color:var(--muted);margin-bottom:9px">مفيش حسابات محفوظة لسه</div>';
-  box.querySelectorAll('.acctBtn').forEach(b=>b.onclick=async()=>{
-    const a=savedAccounts().find(x=>x.email===b.dataset.email); if(!a) return;
-    if(user&&user.email===a.email){closeDrawer();return;}
-    const {data,error}=await sb.auth.setSession({access_token:a.access_token,refresh_token:a.refresh_token});
-    if(error||!data.session){const r=await sb.auth.refreshSession({refresh_token:a.refresh_token}); if(r.error||!r.data.session){alert('جلسة الحساب ده انتهت، دوس «إضافة حساب تاني» وسجل دخول بيه مرة واحدة.');return;} storeAccount(r.data.session); closeDrawer(); return;}
-    storeAccount(data.session); closeDrawer();
-  });
-}
-$('addAccountBtn').onclick=async()=>{ closeDrawer(); await sb.auth.signOut({scope:'local'}); };
-function onUser(u){
-  user = u;
-  if (!u) {
-    if (channel) { sb.removeChannel(channel); channel = null; }
-    $('authCard').classList.remove('hidden');
-    $('app').classList.add('hidden');
-    tabs = []; selId = null;
-    return;
-  }
-  $('authCard').classList.add('hidden');
-  $('app').classList.remove('hidden');
-  $('who').textContent = u.email; renderAccounts(); const savedMode=localStorage.getItem('aapocket_mode'); if(savedMode&&savedMode!=='money') setTimeout(()=>setMode(savedMode),600);
-  loadData(); setTimeout(()=>{if(user&&!tabs.length&&!reqGroups.length)loadData();},1500);
-  subscribe();
-}
-sb.auth.onAuthStateChange((event, session) => { if(session) storeAccount(session); onUser(session ? session.user : null); });
-sb.auth.getSession().then(({data}) => onUser(data.session ? data.session.user : null));
-
-async function save(){
-  if (!user) return;
-  const data = {tabs, reqGroups};
-  lastSaved = JSON.stringify(data);
-  const { error } = await sb.from('user_data').upsert({user_id:user.id, data, updated_at:new Date().toISOString()});
-  if (error) alert('الحفظ فشل، اتأكد من النت وجرب تاني.');
-}
-const bal = t => t.movs.reduce((s,m) => s + (m.type==='add' ? m.amount : -m.amount), 0);
-const sel = () => tabs.find(t => t.id === selId);
-
-function render(){
-  $('totalAmt').textContent = fmt(tabs.reduce((s,t)=>s+bal(t),0));
-  $('noTabs').classList.toggle('hidden', tabs.length>0);
-  $('tabs').innerHTML = [...tabs].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)).map(t =>
-    `<button class="tab ${t.id===selId?'on':''}" data-id="${t.id}">${t.pinned?'📌 ':''}${escapeHtml(t.name)} <small>(${fmt(bal(t))})</small></button>`
-  ).join('');
-  document.querySelectorAll('.tab').forEach(b => b.onclick = () => { selId = b.dataset.id; render(); });
-  const t = sel();
-  $('tabCard').classList.toggle('hidden', !t);
-  if (!t) return;
-  $('tabName').textContent = t.name;
-  $('tabBal').textContent = fmt(bal(t));
-  const tot=tabs.reduce((s,x)=>s+bal(x),0);
-  $('tabPct').textContent = tot>0 ? Math.round(bal(t)/tot*100)+'% من إجمالي الفلوس المجنبة • '+tabs.length+' تبويبات • '+tabs.filter(x=>x.pinned).length+' مثبّت' : '';
-  $('pinBtn').textContent = t.pinned ? '📌 إلغاء التثبيت' : '📌 تثبيت التبويب';
-  $('transferTo').innerHTML = tabs.filter(x=>x.id!==t.id).map(x=>'<option value="'+x.id+'">لـ '+escapeHtml(x.name)+'</option>').join('');
-  let run = 0;
-  const rows = [...t.movs].sort((a,b)=>a.ts-b.ts).map(m => {
-    run += m.type==='add' ? m.amount : -m.amount;
-    return {...m, after: run};
-  }).reverse();
-  $('noMovs').classList.toggle('hidden', rows.length>0);
-  $('movs').innerHTML = rows.map(m => `
-    <div class="mov">
-      <div>
-        <div class="lab">${escapeHtml(m.label)}</div>
-        <div class="when">${new Date(m.ts).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}</div>
-      </div>
-      <div>
-        <div class="val ${m.type==='add'?'plus':'minus'}">${m.type==='add'?'+':'−'} ${fmt(m.amount)}</div>
-        <div class="after">الرصيد: ${fmt(m.after)}</div>
-      </div>
-      <span><button class="edit" data-mid="${m.id}" title="تعديل المبلغ">✏️</button><button class="del" data-mid="${m.id}" title="حذف الحركة">🗑️</button></span>
-    </div>`).join('');
-  document.querySelectorAll('.edit').forEach(b => b.onclick = () => {
-    const m = t.movs.find(x => x.id === b.dataset.mid); if (!m) return;
-    $('editBox').classList.remove('hidden');
-    $('editAmt').value = m.amount; $('editLabel').value = m.label;
-    $('editBox').dataset.mid = m.id;
-    $('editAmt').focus(); $('editBox').scrollIntoView({behavior:'smooth',block:'center'});
-  });
-  document.querySelectorAll('.del').forEach(b => b.onclick = async () => {
-    if (!confirm('تحذف الحركة دي؟ الرصيد هيتظبط لوحده.')) return;
-    t.movs = t.movs.filter(m => m.id !== b.dataset.mid);
-    await save();
-  });
-}
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-$('addTabBtn').onclick = async () => {
-  const name = $('newName').value.trim();
-  const amt = parseFloat($('newAmt').value) || 0;
-  if (!name) { alert('اكتب اسم التبويب الأول.'); return; }
-  if (amt < 0) { alert('المبلغ الابتدائي مينفعش يبقى بالسالب.'); return; }
-  const t = {id: uid(), name, movs: amt>0 ? [{id:uid(), type:'add', label:'مبلغ ابتدائي', amount:amt, ts:Date.now()}] : []};
-  tabs.push(t); selId = t.id;
-  $('newName').value=''; $('newAmt').value='';
-  render(); await save();
-};
-$('renameBtn').onclick = async () => {
-  const t = sel(); if (!t) return;
-  const name = prompt('الاسم الجديد للتبويب:', t.name);
-  if (name === null) return;
-  if (!name.trim()) { alert('الاسم مينفعش يبقى فاضي.'); return; }
-  t.name = name.trim(); render(); await save();
-};
-$('deleteTabBtn').onclick = async () => {
-  const t = sel(); if (!t) return;
-  const b = bal(t);
-  const warn = b !== 0 ? `\nخلي بالك: التبويب فيه رصيد ${fmt(b)} هيتمسح معاه.` : '';
-  if (!confirm(`تحذف تبويب «${t.name}» بكل حركاته؟${warn}`)) return;
-  tabs = tabs.filter(x => x.id !== t.id);
-  selId = tabs.length ? tabs[0].id : null;
-  render(); await save();
-};
-function setType(type){
-  movType = type;
-  $('segAdd').className = type==='add' ? 'on-add' : '';
-  $('segSub').className = type==='sub' ? 'on-sub' : '';
-}
-$('segAdd').onclick = () => setType('add');
-$('segSub').onclick = () => setType('sub');
-$('segEdit').onclick = () => { const t=sel(); if(!t||!t.movs.length){alert('مفيش حركات لسه في التبويب ده عشان تعدلها.');return;} const last=[...t.movs].sort((a,b)=>b.ts-a.ts)[0]; $('editBox').classList.remove('hidden'); $('editAmt').value=last.amount; $('editLabel').value=last.label; $('editBox').dataset.mid=last.id; $('editAmt').focus(); };
-$('movBtn').onclick = async () => {
-  const t = sel(); if (!t) return;
-  const label = $('movLabel').value.trim();
-  const amount = parseFloat($('movAmt').value);
-  const err = $('movErr');
-  const fail = msg => { err.textContent = msg; err.style.display='block'; };
-  err.style.display='none';
-  if (!label) return fail('اكتب اسم الحاجة اللي ضفتها أو خصمتها.');
-  if (!amount || amount <= 0) return fail('اكتب مبلغ أكبر من صفر.');
-  if (movType==='sub' && amount > bal(t)) return fail(`مينفعش تخصم ${fmt(amount)} والرصيد ${fmt(bal(t))} بس.`);
-  t.movs.push({id:uid(), type:movType, label, amount, ts:Date.now()});
-  $('movLabel').value=''; $('movAmt').value='';
-  render(); await save();
-};
-$('editCancelBtn').onclick=()=>$('editBox').classList.add('hidden');
-$('editSaveBtn').onclick=async()=>{
-  const t=sel(); if(!t) return;
-  const m=t.movs.find(x=>x.id===$('editBox').dataset.mid); if(!m) return;
-  const amt=parseFloat($('editAmt').value); const err=$('editErr');
-  if(!amt||amt<=0){err.textContent='اكتب مبلغ أكبر من صفر.';err.style.display='block';return;}
-  const old=m.amount, oldLab=m.label; m.amount=amt;
-  if($('editLabel').value.trim()) m.label=$('editLabel').value.trim();
-  if(bal(t)<0){m.amount=old;m.label=oldLab;err.textContent='التعديل ده هيخلي رصيد التبويب بالسالب، راجع المبلغ.';err.style.display='block';return;}
-  err.style.display='none'; $('editBox').classList.add('hidden');
-  render(); await save();
-};
-</script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-$('initialBtn').onclick=()=>$('initialBox').classList.toggle('hidden');
-$('initialCancelBtn').onclick=()=>$('initialBox').classList.add('hidden');
-$('initialSaveBtn').onclick=async()=>{const t=sel();if(!t)return;const amt=parseFloat($('initialAmt').value);if(!amt||amt<=0){alert('اكتب مبلغ صح.');return;}t.movs.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),type:'add',label:'مبلغ نسيت أضيفه في الأول',amount:amt,ts:Date.now()});$('initialAmt').value='';$('initialBox').classList.add('hidden');render();await save();};
-$('pinBtn').onclick=async()=>{const t=sel();if(!t)return;t.pinned=!t.pinned;render();await save();};
-$('transferBtn').onclick=()=>$('transferBox').classList.toggle('hidden');
-$('transferCancelBtn').onclick=()=>$('transferBox').classList.add('hidden');
-$('transferSaveBtn').onclick=async()=>{const t=sel();const to=tabs.find(x=>x.id===$('transferTo').value);const amt=parseFloat($('transferAmt').value);if(!t||!to||!amt||amt<=0){alert('اختار تبويب ومبلغ صح.');return;}if(amt>bal(t)){alert('المبلغ أكبر من رصيد التبويب.');return;}t.movs.push({id:uid(),type:'sub',label:'نقل رصيد لـ '+to.name,amount:amt,ts:Date.now()});to.movs.push({id:uid(),type:'add',label:'نقل رصيد من '+t.name,amount:amt,ts:Date.now()});$('transferAmt').value='';$('transferBox').classList.add('hidden');render();await save();};
-const setDark=v=>{document.body.classList.toggle('dark',v);localStorage.setItem('aapocket_dark',v?'1':'')};
-setDark(!!localStorage.getItem('aapocket_dark'));
-$('darkBtn').onclick=()=>setDark(!document.body.classList.contains('dark'));
-$('darkBtn2').onclick=()=>setDark(!document.body.classList.contains('dark'));
-$('authTabLogin').onclick=()=>{$('loginBtn').classList.remove('hidden');$('signupBtn').classList.add('hidden')};
-$('authTabSignup').onclick=()=>{$('signupBtn').classList.remove('hidden');$('loginBtn').classList.add('hidden')};
-$('signupBtn').classList.add('hidden');
-$('csvBtn').onclick=()=>{let rows=[['type','name','amount','date']];tabs.forEach(t=>t.movs.forEach(m=>rows.push([t.name,m.label,(m.type==='add'?m.amount:-m.amount),new Date(m.ts).toISOString()])));reqGroups.forEach(g=>g.items.forEach(i=>rows.push([g.name,i.text,i.price||0,i.ts?new Date(i.ts).toISOString():''])));const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='aapocket.csv';a.click();};
-function normalizeDigits(str){return str.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.');}
-function parseLineItem(rawInput){const raw=rawInput.trim();const norm=normalizeDigits(raw);let label=raw;let price=0;const endMatch=norm.match(/^(.*?)\s+(\d+(?:\.\d+)?)\s*(?:جنيه|ج|egp|le)?$/i);const startMatch=norm.match(/^(\d+(?:\.\d+)?)\s*(?:جنيه|ج|egp|le)?\s+(.+)$/i);if(endMatch&&endMatch[1].trim()){price=parseFloat(endMatch[2]);label=endMatch[1].trim().replace(/[-–:]+$/,'').trim();}else if(startMatch&&startMatch[2].trim()){price=parseFloat(startMatch[1]);label=startMatch[2].trim();}return{raw,label:label||raw,price:Number.isFinite(price)?price:0};}
-function splitBulkList(text){return text.split(/[\n\r,،;+]+|(?:\s-\s)/).map(s=>s.trim()).filter(Boolean).map(line=>parseLineItem(line.replace(/^[-•*\d.)]+\s*/,'')));}
-function downloadICS(title,localDateTime){const dt=new Date(localDateTime);const pad=n=>String(n).padStart(2,'0');const fmt=d=>`${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;const end=new Date(dt.getTime()+30*60000);const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AA Pocket//EN','BEGIN:VEVENT',`DTSTART:${fmt(dt)}`,`DTEND:${fmt(end)}`,`SUMMARY:A&A Pocket - ${title}`,'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');const blob=new Blob([ics],{type:'text/calendar'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='reminder.ics';a.click();URL.revokeObjectURL(url);}
-function showToast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2400);}
-// ===== الطلبات =====
-function setMode(m){ try{localStorage.setItem('aapocket_mode',m)}catch(e){}
-  reqMonthly = (m==='monthly');
-  $('app').classList.toggle('hidden', m!=='money' || !user);
-  $('reqApp').classList.toggle('hidden', m==='money' || !user);
-  $('reqTitle').textContent = reqMonthly ? '🗓️ طلبات الشهر' : '📝 الطلبات';
-  $('reqNewTitle').textContent = reqMonthly ? 'مجموعة طلبات شهر جديدة' : 'مجموعة طلبات جديدة';
-  $('reqApp').classList.toggle('monthlyStyle',reqMonthly); $('bottomNav').classList.toggle('hidden',!user); document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); renderReq(); closeDrawer();
-}
-$('modeMoneyBtn').onclick=()=>setMode('money');
-$('modeReqBtn').onclick=()=>setMode('req');
-$('modeMonthlyBtn').onclick=()=>setMode('monthly');
-$('addReqGroupBtn').onclick=async()=>{
-  const name=$('reqGroupName').value.trim(); if(!name){alert('اكتب اسم المجموعة.');return;}
-  reqGroups.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),name,monthly:reqMonthly,budget:parseFloat($('reqGroupBudget').value)||0,reminder:$('reqGroupReminder').value||'',items:[]});
-  $('reqGroupName').value='';$('reqGroupBudget').value='';$('reqGroupReminder').value='';
-  renderReq(); await save();
-};
-function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderReq(){
-  const box=$('reqGroups'); if(!box) return;
-  const groups=reqGroups.filter(g=>!!g.monthly===reqMonthly);
-  const grand=groups.reduce((s,g)=>s+g.items.reduce((a,i)=>a+(+i.price||0),0),0);
-  $('reqTotal').textContent=fmt(grand);
-  const open=groups.reduce((s,g)=>s+g.items.filter(i=>!i.done).length,0);
-  if(reqMonthly&&groups.length){const budget=groups.reduce((s,g)=>s+(+g.budget||0),0);const now=new Date();const daysLeft=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate();const cats={'سوبرماركت وخضار':0,'فواتير وخدمات':0,'مواصلات وبنزين':0,'مصاريف أخرى':0};groups.forEach(g=>g.items.forEach(i=>{const t=i.text;let c='مصاريف أخرى';if(/خضار|فاكهة|سوبر|عيش|لبن|بيض|لحمة|فراخ|أرز|زيت|سكر/.test(t))c='سوبرماركت وخضار';else if(/فاتورة|كهرباء|مياه|غاز|نت|تليفون/.test(t))c='فواتير وخدمات';else if(/بنزين|مواصلات|أجرة/.test(t))c='مواصلات وبنزين';cats[c]+=+i.price||0;}));$('reqSub').innerHTML='مصروفات الشهر '+fmt(grand)+(budget?' من أصل '+fmt(budget)+' • المتبقي '+fmt(budget-grand):'')+' • باقي '+daysLeft+' يوم على نهاية الشهر<br>'+Object.entries(cats).filter(([,v])=>v>0).map(([k,v])=>k+': '+fmt(v)).join(' • ');}
-  else $('reqSub').textContent=groups.length?('مجموعات: '+groups.length+' • طلبات لسه مفتوحة: '+open):'لسه مفيش مجموعات';
-  box.innerHTML=groups.map(g=>{
-    const total=g.items.reduce((a,i)=>a+(+i.price||0),0);
-    const done=g.items.filter(i=>i.done).length;
-    const pct=g.items.length?Math.round(done/g.items.length*100):0;
-    const overdue=g.reminder && new Date(g.reminder)<new Date() && g.items.some(i=>!i.done);
-    const sorted=[...g.items].sort((a,b)=>(a.done-b.done)||((b.star?1:0)-(a.star?1:0)));
-    const items=sorted.map((i,idx)=> g.monthly ? ((idx===0||new Date(sorted[idx-1].ts||0).toDateString()!==new Date(i.ts||0).toDateString())?'<div class="chatDay"><span>'+(i.ts?new Date(i.ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}):'من غير تاريخ')+'</span></div>':'')+'<div class="bubble"><div class="nm">'+esc(i.text)+(i.price?' <span class="pr">'+fmt(+i.price)+'</span>':'')+'</div><div class="meta">'+esc(i.by||'')+' '+(i.ts?new Date(i.ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):'')+' ✓✓</div></div>' : '<div class="reqItem'+(i.done?' done':'')+'"><span class="num">'+(idx+1)+'</span><input type="checkbox" data-act="toggle" data-g="'+g.id+'" data-i="'+i.id+'" '+(i.done?'checked':'')+'><span class="txt">'+esc(i.text)+'</span>'+(i.price?'<span class="price">'+fmt(+i.price)+'</span>':'')+'<button class="starBtn'+(i.star?' on':'')+'" data-act="star" data-g="'+g.id+'" data-i="'+i.id+'" title="مهم">★</button><button class="mini btn2" data-act="split" data-g="'+g.id+'" data-i="'+i.id+'" title="فنّط">✂️</button><button class="mini btn2" data-act="edit" data-g="'+g.id+'" data-i="'+i.id+'">✏️</button><button class="mini btn2" data-act="del" data-g="'+g.id+'" data-i="'+i.id+'">🗑️</button></div>').join('');
-    return '<div class="card reqGroup"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">'+esc(g.name)+'</h2><span class="price">'+fmt(total)+'</span></div>'
-    +(g.budget?'<div style="color:var(--muted);margin-top:4px">الميزانية: '+fmt(g.budget)+' • '+(total<=g.budget?('الباقي: '+fmt(g.budget-total)):('<span class="overdue">عديت الميزانية بـ '+fmt(total-g.budget)+'</span>'))+'</div>':'')
-    +(g.reminder?'<div class="'+(overdue?'overdue':'')+'" style="margin-top:4px">⏰ تنبيه: '+new Date(g.reminder).toLocaleString('ar-EG')+(overdue?' — عدى ولسه فيه طلبات مفتوحة':'')+'</div>':'')
-    +'<div style="margin-top:6px">خلص '+done+' من '+g.items.length+' • إجمالي المتوقع '+fmt(total)+' • اللي اتشرى فعلًا '+fmt(g.items.filter(i=>i.done).reduce((a,i)=>a+(+i.price||0),0))+'</div>'
-    +(g.reminder?'<button class="btn2 mini" data-act="ics" data-g="'+g.id+'">📅 نزّل تذكير تقويم يرن على الموبايل</button>':'')+'<div class="progress"><div style="width:'+pct+'%"></div></div>'
-    +(g.monthly?'<div class="chatWrap">'+(items||'<div class="empty">لسه مفيش مصروفات، اكتب تحت زي الواتساب</div>')+'</div><div class="chatInput"><input id="chat-'+g.id+'" placeholder="اكتب الحاجة والسعر، زي: عيش 30"><button data-act="chat" data-g="'+g.id+'">➤</button></div>':(items||'<div class="empty">مفيش طلبات لسه</div>'))
-    +'<textarea id="bulk-'+g.id+'" rows="4" placeholder="الصق قائمة طويلة هنا، كل طلب في سطر لوحده، أو بينهم فاصلة ، وهيتفنطوا طلبات لوحدهم" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;margin-top:12px"></textarea><button class="btn2" data-act="bulk" data-g="'+g.id+'">✂️ فنّط القائمة لطلبات</button>'
-    +'<div class="row" style="margin-top:12px"><input id="newItem-'+g.id+'" placeholder="طلب جديد" style="flex:2"><input id="newPrice-'+g.id+'" type="number" inputmode="decimal" min="0" placeholder="السعر"></div>'
-    +'<button class="btn" data-act="add" data-g="'+g.id+'">➕ ضيف طلب</button>'
-    +'<div class="row" style="margin-top:8px"><button class="btn2 mini" data-act="clearDone" data-g="'+g.id+'">مسح اللي خلص</button><button class="btn2 mini" data-act="delGroup" data-g="'+g.id+'">حذف المجموعة</button></div></div>';
-  }).join('')||'<div class="card empty">لسه مفيش مجموعات 🌱 ضيف أول مجموعة من فوق.</div>';
-  box.querySelectorAll('[data-act]').forEach(el=>{
-    const act=el.dataset.act, g=reqGroups.find(x=>x.id===el.dataset.g); if(!g) return;
-    const item=g.items.find(x=>x.id===el.dataset.i);
-    if(act==='toggle') el.onchange=async()=>{item.done=el.checked;renderReq();await save();};
-    else el.onclick=async()=>{
-      if(act==='add'){const t=$('newItem-'+g.id).value.trim();if(!t){alert('اكتب الطلب.');return;}g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:t,price:parseFloat($('newPrice-'+g.id).value)||0,done:false,star:false,by:(user?user.email.split('@')[0]:''),ts:Date.now()});}
-      else if(act==='chat'){const raw=$('chat-'+g.id).value.trim();if(!raw)return;const p=parseLineItem(raw);g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:p.label,price:p.price,done:true,star:false,by:(user?user.email.split('@')[0]:''),ts:Date.now()});}
-      else if(act==='ics'){downloadICS(g.name,g.reminder);}
-      else if(act==='bulk'){const parts=splitBulkList($('bulk-'+g.id).value);if(!parts.length){alert('الصق القائمة الأول.');return;}parts.forEach(p=>g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:p.label,price:p.price,done:false,star:false,by:(user?user.email.split('@')[0]:''),ts:Date.now()}));}
-      else if(act==='split'){const parts=splitBulkList(item.text);if(parts.length<2){alert('الطلب ده مش قائمة طويلة.');return;}g.items=g.items.filter(x=>x.id!==item.id);parts.forEach(p=>g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:p.label,price:p.price,done:false,star:false,ts:Date.now()}));}
-      else if(act==='star') item.star=!item.star;
-      else if(act==='del'){if(!confirm('تحذف الطلب ده؟'))return;g.items=g.items.filter(x=>x.id!==item.id);}
-      else if(act==='edit'){const t=prompt('عدّل الطلب:',item.text);if(t===null)return;const p=prompt('السعر:',item.price||'');item.text=t.trim()||item.text;item.price=parseFloat(p)||0;}
-      else if(act==='clearDone'){if(!confirm('تمسح كل اللي خلص في المجموعة؟'))return;g.items=g.items.filter(x=>!x.done);}
-      else if(act==='delGroup'){if(!confirm('تحذف المجموعة كلها بطلباتها؟'))return;reqGroups=reqGroups.filter(x=>x.id!==g.id);}
-      renderReq(); await save();
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A&amp;A Pocket — إدارة الفلوس المجنبة والطلبات</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            ar: ['Cairo', 'Tahoma', 'Arial', 'sans-serif'],
+            en: ['Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eefaf6',
+              100: '#d5f2e8',
+              500: '#109270',
+              600: '#0b785c',
+              700: '#095f4a',
+              800: '#084c3c'
+            }
+          }
+        }
+      }
     };
-  });
-}
-document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-setInterval(()=>{ if(!$('reqApp').classList.contains('hidden')) renderReq(); },60000);
-</script></body>
+  </script>
+  <style>
+    :root {
+      --chat-bg: #efeae2;
+      --chat-bubble: #dcf8c6;
+      --chat-bubble-border: #c5e8ab;
+      --chat-pattern: radial-gradient(rgba(11, 120, 92, 0.06) 1px, transparent 1px);
+    }
+    .dark {
+      --chat-bg: #0f172a;
+      --chat-bubble: #0b5140;
+      --chat-bubble-border: #116b55;
+      --chat-pattern: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    }
+    body {
+      font-family: 'Cairo', 'Inter', Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html[dir="ltr"] body {
+      font-family: 'Inter', 'Cairo', system-ui, sans-serif;
+    }
+    .chat-surface {
+      background-color: var(--chat-bg);
+      background-image: var(--chat-pattern);
+      background-size: 18px 18px;
+    }
+    .chat-bubble {
+      background-color: var(--chat-bubble);
+      border: 1px solid var(--chat-bubble-border);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .drawer-backdrop { transition: opacity 0.22s ease; }
+    .drawer-panel { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    .star-btn svg { transition: transform 0.15s ease, fill 0.15s ease; }
+    .star-btn:active svg { transform: scale(1.25); }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b785c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-semibold shadow-lg flex items-center gap-2 max-w-[90vw]">
+    <span id="toastText"></span>
+  </div>
+
+  <!-- Auth Screen (Hidden when signed in) -->
+  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-slate-50 to-teal-50 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200/70 dark:border-slate-800 p-6 fade-in">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-teal-700 flex items-center justify-center shadow-lg mb-3">
+          <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">A&amp;A Pocket</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-i18n="tagline">جنّب لكل حاجة لوحدها، وضيف واخصم من كل تبويب</p>
+      </div>
+
+      <!-- Tabs: Login / Signup -->
+      <div class="grid grid-cols-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl mb-5">
+        <button id="authTabLogin" type="button" class="py-2 rounded-lg text-sm font-bold bg-white dark:bg-slate-700 text-brand-600 dark:text-emerald-300 shadow-sm transition" data-i18n="loginTab">تسجيل الدخول</button>
+        <button id="authTabSignup" type="button" class="py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400 transition" data-i18n="signupTab">حساب جديد</button>
+      </div>
+
+      <form id="authForm" class="space-y-4">
+        <div id="authNameWrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="accountName">اسم الحساب (مثلاً: مصاريف البيت)</label>
+          <input id="authName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm" placeholder="حساب مشترك" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="email">الإيميل</label>
+          <input id="authEmail" type="email" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm" placeholder="name@example.com" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="password">كلمة السر</label>
+          <input id="authPassword" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm" placeholder="••••••••" />
+        </div>
+        <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition" data-i18n="loginBtn">دخول بحسابي</button>
+      </form>
+
+      <div class="mt-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <button id="authResetBtn" type="button" class="hover:text-brand-600 underline-offset-2 hover:underline" data-i18n="forgotPw">نسيت كلمة السر؟</button>
+        <button id="authLangBtn" type="button" class="font-semibold hover:text-brand-600">English</button>
+      </div>
+      <p class="mt-4 text-[11px] text-center text-slate-400 dark:text-slate-500 leading-relaxed" data-i18n="authPreviewNote">حسابك بيتزامن بين الأجهزة. ادّي نفس الإيميل وكلمة السر للي هيشتغل معاك على نفس الحساب.</p>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="min-h-screen flex flex-col max-w-2xl mx-auto bg-white dark:bg-slate-900 shadow-sm relative">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-gradient-to-l from-brand-600 to-teal-700 text-white px-4 py-3 shadow-md">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Custom App Icon -->
+          <div class="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0 border border-white/20">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-base leading-tight tracking-tight truncate">A&amp;A Pocket</span>
+              <span id="headerAccountBadge" class="text-[10px] font-semibold bg-white/20 px-2 py-0.5 rounded-full truncate max-w-[130px]">حساب البيت</span>
+            </div>
+            <p id="headerModeSubtitle" class="text-[11px] text-emerald-100 leading-tight truncate"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="themeQuickBtn" type="button" class="p-2 rounded-xl hover:bg-white/15 transition" title="Dark Mode">
+            <i data-lucide="moon" class="w-4.5 h-4.5"></i>
+          </button>
+          <button id="menuOpenBtn" type="button" class="p-2 rounded-xl hover:bg-white/15 transition" title="Menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 pb-24">
+
+      <!-- MODE 1: SET-ASIDE MONEY (الفلوس المجنبة) -->
+      <section id="modePockets" class="p-4 space-y-4 fade-in">
+        <!-- Total Summary Card -->
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-600 via-brand-600 to-teal-800 text-white p-5 shadow-md">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs text-emerald-100 font-medium" data-i18n="totalSaved">إجمالي الفلوس المجنبة</p>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="totalSavedAmount" class="text-3xl font-extrabold tabular-nums">0</span>
+                <span class="text-sm font-semibold text-emerald-100" data-i18n="currency">جنيه</span>
+              </div>
+            </div>
+            <button id="openTransferBtn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold border border-white/20 transition">
+              <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+              <span data-i18n="transfer">نقل رصيد</span>
+            </button>
+          </div>
+          <div id="pocketsQuickStats" class="mt-3 pt-3 border-t border-white/15 flex items-center justify-between text-[11px] text-emerald-100"></div>
+        </div>
+
+        <!-- Tabs Bar -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide" data-i18n="pocketsTabs">التبويبات</h2>
+            <button id="addTabBtn" type="button" class="flex items-center gap-1 text-xs font-bold text-brand-600 dark:text-emerald-400 hover:underline">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+              <span data-i18n="newTab">تبويب جديد</span>
+            </button>
+          </div>
+          <div id="pocketTabsList" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Active Tab Panel -->
+        <div id="activeTabPanel" class="space-y-4"></div>
+      </section>
+
+      <!-- MODE 2: REQUESTS / LISTS (الطلبات) -->
+      <section id="modeRequests" class="hidden p-4 space-y-4 fade-in">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white" data-i18n="requestsTitle">قوائم الطلبات</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="requestsSub">اكتب طلب مفرد أو الصق قائمة طويلة تتفنط تلقائياً</p>
+          </div>
+          <button id="newGroupBtn" type="button" class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="folder-plus" class="w-4 h-4"></i>
+            <span data-i18n="newGroup">مجموعة جديدة</span>
+          </button>
+        </div>
+
+        <div id="requestGroupsContainer" class="space-y-4"></div>
+      </section>
+
+      <!-- MODE 3: MONTHLY REQUESTS (طلبات الشهر — WhatsApp Style Notepad) -->
+      <section id="modeMonthly" class="hidden flex flex-col min-h-[calc(100vh-140px)] fade-in">
+        <!-- Sticky Budget Header -->
+        <div class="sticky top-[60px] z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-2.5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <select id="monthSelect" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+              <button id="newMonthBtn" type="button" class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-brand-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition" title="بدء شهر جديد">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <button id="editBudgetBtn" type="button" class="text-[11px] font-bold text-brand-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+              <i data-lucide="pencil" class="w-3 h-3"></i>
+              <span data-i18n="editBudget">تعديل الميزانية</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800 px-2 py-1.5">
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold" data-i18n="budgetLabel">الميزانية</div>
+              <div id="monthlyBudgetVal" class="text-sm font-extrabold tabular-nums text-slate-800 dark:text-white">0</div>
+            </div>
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800 px-2 py-1.5">
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold" data-i18n="spentLabel">المصروف</div>
+              <div id="monthlySpentVal" class="text-sm font-extrabold tabular-nums text-amber-600 dark:text-amber-400">0</div>
+            </div>
+            <div id="monthlyRemainingBox" class="rounded-xl bg-emerald-50 dark:bg-emerald-950/60 px-2 py-1.5">
+              <div class="text-[10px] text-emerald-700 dark:text-emerald-300 font-semibold" data-i18n="remainingLabel">المتبقي</div>
+              <div id="monthlyRemainingVal" class="text-sm font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WhatsApp-style Chat Area -->
+        <div id="monthlyChatFeed" class="flex-1 chat-surface px-3 py-3 space-y-3 pb-28"></div>
+
+        <!-- Fixed Chat Composer above Bottom Nav -->
+        <div class="fixed bottom-[64px] left-1/2 -translate-x-1/2 w-full max-w-2xl z-20 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-3 py-2.5">
+          <form id="monthlyChatForm" class="flex items-center gap-2">
+            <input id="monthlyChatInput" type="text" class="flex-1 px-4 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder:text-slate-400" placeholder="مثلاً: لبن 45 أو خضار وفاكهة 120.5" />
+            <button id="monthlySendBtn" type="submit" class="w-10 h-10 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shrink-0 shadow-sm transition">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+          <p id="monthlyParserHint" class="text-[10px] text-slate-400 mt-1 px-2 hidden"></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl z-30 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 px-2">
+      <button type="button" data-mode="pockets" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl text-brand-600 dark:text-emerald-400 font-bold transition">
+        <i data-lucide="wallet" class="w-5 h-5"></i>
+        <span class="text-[11px]" data-i18n="modePockets">الفلوس المجنبة</span>
+      </button>
+      <button type="button" data-mode="requests" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 dark:text-slate-500 font-semibold transition">
+        <i data-lucide="check-square" class="w-5 h-5"></i>
+        <span class="text-[11px]" data-i18n="modeRequests">الطلبات</span>
+      </button>
+      <button type="button" data-mode="monthly" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl text-slate-400 dark:text-slate-500 font-semibold transition">
+        <i data-lucide="message-square-text" class="w-5 h-5"></i>
+        <span class="text-[11px]" data-i18n="modeMonthly">طلبات الشهر</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Slide-out Drawer (Settings & Multi-Account) -->
+  <div id="drawerOverlay" class="fixed inset-0 z-50 hidden">
+    <div id="drawerBackdrop" class="drawer-backdrop absolute inset-0 bg-slate-900/50 backdrop-blur-[1px]"></div>
+    <aside id="drawerPanel" class="drawer-panel absolute top-0 h-full w-80 max-w-[85vw] bg-white dark:bg-slate-900 shadow-2xl flex flex-col">
+      <div class="p-4 bg-gradient-to-l from-brand-600 to-teal-700 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base">A&amp;A Pocket</h3>
+          <p id="drawerActiveEmail" class="text-xs text-emerald-100 truncate max-w-[200px]"></p>
+        </div>
+        <button id="menuCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-white/15">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-5">
+        <!-- Multi-Account Switcher -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase" data-i18n="accounts">الحسابات</span>
+            <button id="addAccountBtn" type="button" class="text-xs font-bold text-brand-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span data-i18n="addAccount">إضافة حساب</span>
+            </button>
+          </div>
+          <div id="accountsList" class="space-y-1.5"></div>
+          <p class="text-[10px] text-slate-400 mt-2 leading-relaxed" data-i18n="privacyHint">كل حساب منفصل تماماً ولا يظهر للطرف الآخر إلا لو تشاركتما الإيميل وكلمة السر.</p>
+        </div>
+
+        <hr class="border-slate-200 dark:border-slate-800" />
+
+        <!-- Settings Actions -->
+        <div class="space-y-1">
+          <button id="drawerLangBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="globe" class="w-4 h-4 text-brand-600"></i>
+              <span data-i18n="switchLang">اللغة</span>
+            </span>
+            <span id="drawerLangLabel" class="text-xs font-bold text-slate-500">English</span>
+          </button>
+
+          <button id="drawerThemeBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="moon" class="w-4 h-4 text-indigo-500"></i>
+              <span data-i18n="darkMode">الوضع الليلي</span>
+            </span>
+            <span id="drawerThemeLabel" class="text-xs font-bold text-slate-500"></span>
+          </button>
+
+          <button id="drawerPasswordBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition">
+            <i data-lucide="key-round" class="w-4 h-4 text-amber-500"></i>
+            <span data-i18n="changePw">تغيير كلمة السر</span>
+          </button>
+
+          <button id="drawerExportBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition">
+            <i data-lucide="download" class="w-4 h-4 text-sky-500"></i>
+            <span data-i18n="exportCsv">تصدير سجل الحركات (CSV)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+        <button id="logoutBtn" type="button" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-950 text-rose-600 dark:text-rose-400 text-sm font-bold transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span data-i18n="logout">تسجيل الخروج</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Generic In-Page Modal -->
+  <div id="modalOverlay" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]">
+    <div id="modalCard" class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+      <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modalTitle" class="font-bold text-sm text-slate-900 dark:text-white"></h3>
+        <button id="modalCloseBtn" type="button" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'aa_pocket_v2_state';
+
+      const I18N = {
+        ar: {
+          tagline: 'جنّب لكل حاجة لوحدها، وضيف واخصم من كل تبويب',
+          loginTab: 'تسجيل الدخول',
+          signupTab: 'حساب جديد',
+          accountName: 'اسم الحساب (مثلاً: مصاريف البيت)',
+          email: 'الإيميل',
+          password: 'كلمة السر',
+          loginBtn: 'دخول بحسابي',
+          signupBtn: 'إنشاء الحساب',
+          forgotPw: 'نسيت كلمة السر؟',
+          authPreviewNote: 'حسابك بيتزامن بين الأجهزة. ادّي نفس الإيميل وكلمة السر للي هيشتغل معاك على نفس الحساب.',
+          totalSaved: 'إجمالي الفلوس المجنبة',
+          currency: 'جنيه',
+          transfer: 'نقل رصيد',
+          pocketsTabs: 'التبويبات',
+          newTab: 'تبويب جديد',
+          requestsTitle: 'قوائم الطلبات',
+          requestsSub: 'اكتب طلب مفرد أو الصق قائمة طويلة تتفنط تلقائياً',
+          newGroup: 'مجموعة جديدة',
+          editBudget: 'تعديل الميزانية',
+          budgetLabel: 'الميزانية',
+          spentLabel: 'المصروف',
+          remainingLabel: 'المتبقي',
+          modePockets: 'الفلوس المجنبة',
+          modeRequests: 'الطلبات',
+          modeMonthly: 'طلبات الشهر',
+          accounts: 'الحسابات',
+          addAccount: 'إضافة حساب',
+          privacyHint: 'كل حساب منفصل تماماً ولا يظهر للطرف الآخر إلا لو تشاركتما الإيميل وكلمة السر.',
+          switchLang: 'اللغة',
+          darkMode: 'الوضع الليلي',
+          changePw: 'تغيير كلمة السر',
+          exportCsv: 'تصدير سجل الحركات (CSV)',
+          logout: 'تسجيل الخروج',
+          addMoney: 'أضيف فلوس',
+          deductMoney: 'أخصم فلوس',
+          editBalance: 'أعدّل مبلغ',
+          itemLabel: 'اسم الحاجة / السبب',
+          amountLabel: 'المبلغ (جنيه)',
+          saveBtn: 'حفظ',
+          cancelBtn: 'إلغاء',
+          txLog: 'سجل الحركات',
+          noTx: 'لسه مفيش حركات في التبويب ده',
+          forgottenAmount: 'مبلغ نسيته',
+          rename: 'تغيير الاسم',
+          delete: 'حذف',
+          addSingle: 'إضافة طلب',
+          bulkPaste: 'لصق قائمة مجمعة (تفنيط تلقائي)',
+          bulkPlaceholder: 'الصق قائمة طويلة هنا (كل طلب في سطر أو بينهم فاصلة)\nمثلاً:\nلبن 45\nبيض 150\nعيش - خضار، سكر 35',
+          splitBtn: 'فنّط وضيف للقائمة',
+          doneSection: 'خلصت',
+          expectedTotal: 'إجمالي المتوقع',
+          actualTotal: 'إجمالي اللي اتشرى',
+          addToCalendar: 'إضافة للتقويم',
+          edited: 'معدّل',
+          today: 'اليوم',
+          yesterday: 'أمس',
+          subPockets: 'إدارة المبالغ المجنبة لكل هدف لوحده',
+          subRequests: 'قوائم الطلبات والتفنيط التلقائي',
+          subMonthly: 'مفكرة مصروفات الشهر بشكل واتساب',
+          emptyChat: 'اكتب أي حاجة جبتها وسعرها تحت (مثلاً: لبن 45) وهتتحسب تلقائياً!',
+          tabsCount: 'تبويبات',
+          pinnedCount: 'مثبّت',
+          on: 'مفعّل',
+          off: 'موقّف',
+          readOnlyMonth: 'شهر مؤرشف (للقراءة فقط)'
+        },
+        en: {
+          tagline: 'Set money aside for each goal, add and deduct separately',
+          loginTab: 'Sign In',
+          signupTab: 'New Account',
+          accountName: 'Account name (e.g., Home Budget)',
+          email: 'Email',
+          password: 'Password',
+          loginBtn: 'Sign in',
+          signupBtn: 'Create account',
+          forgotPw: 'Forgot password?',
+          authPreviewNote: 'Your account syncs across devices. Share the same email and password with whoever works with you.',
+          totalSaved: 'Total Set Aside',
+          currency: 'EGP',
+          transfer: 'Transfer',
+          pocketsTabs: 'Pockets',
+          newTab: 'New Pocket',
+          requestsTitle: 'Request Lists',
+          requestsSub: 'Add a single item or paste a long list to split automatically',
+          newGroup: 'New Group',
+          editBudget: 'Edit Budget',
+          budgetLabel: 'Budget',
+          spentLabel: 'Spent',
+          remainingLabel: 'Remaining',
+          modePockets: 'Pockets',
+          modeRequests: 'Requests',
+          modeMonthly: 'Monthly',
+          accounts: 'Accounts',
+          addAccount: 'Add Account',
+          privacyHint: 'Each account is private unless email and password are shared.',
+          switchLang: 'Language',
+          darkMode: 'Dark Mode',
+          changePw: 'Change Password',
+          exportCsv: 'Export Transactions (CSV)',
+          logout: 'Sign Out',
+          addMoney: 'Add',
+          deductMoney: 'Deduct',
+          editBalance: 'Set Balance',
+          itemLabel: 'Item / Reason',
+          amountLabel: 'Amount (EGP)',
+          saveBtn: 'Save',
+          cancelBtn: 'Cancel',
+          txLog: 'Transaction Log',
+          noTx: 'No transactions in this pocket yet',
+          forgottenAmount: 'Forgotten Amount',
+          rename: 'Rename',
+          delete: 'Delete',
+          addSingle: 'Add Item',
+          bulkPaste: 'Bulk Paste (Auto-Split)',
+          bulkPlaceholder: 'Paste a long list (one per line or separated by commas)\ne.g.:\nMilk 45\nEggs 150\nBread - Veggies, Sugar 35',
+          splitBtn: 'Split & Add',
+          doneSection: 'Done',
+          expectedTotal: 'Expected Total',
+          actualTotal: 'Bought Total',
+          addToCalendar: 'Add to Calendar',
+          edited: 'edited',
+          today: 'Today',
+          yesterday: 'Yesterday',
+          subPockets: 'Manage set-aside money per goal',
+          subRequests: 'Checkable lists & smart bulk splitter',
+          subMonthly: 'WhatsApp-style monthly expense notepad',
+          emptyChat: 'Type an item and price below (e.g. Milk 45) to auto-track it!',
+          tabsCount: 'pockets',
+          pinnedCount: 'pinned',
+          on: 'On',
+          off: 'Off',
+          readOnlyMonth: 'Archived month (read-only)'
+        }
+      };
+
+      function nowISO() { return new Date().toISOString(); }
+      function currentMonthKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+      function prevMonthKey() {
+        const d = new Date();
+        d.setMonth(d.getMonth() - 1);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+      function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+
+      function defaultState() {
+        const cm = currentMonthKey();
+        const pm = prevMonthKey();
+        const yday = new Date(Date.now() - 86400000).toISOString();
+        const today = new Date().toISOString();
+        return {
+          lang: 'ar',
+          dark: false,
+          signedIn: true,
+          lastMode: 'pockets',
+          activeAccountId: 'acc_shared',
+          accounts: [
+            {
+              id: 'acc_shared',
+              name: 'حساب البيت (مشترك)',
+              email: 'home@aapocket.app',
+              color: '#0b785c',
+              activeTabId: 'tab_home',
+              tabs: [
+                {
+                  id: 'tab_home',
+                  name: 'مصاريف البيت',
+                  pinned: true,
+                  balance: 4850,
+                  tx: [
+                    { id: 'tx1', type: 'add', label: 'تحويل بداية الشهر', amount: 6000, date: yday },
+                    { id: 'tx2', type: 'sub', label: 'خضار وفاكهة وسوبرماركت', amount: 750, date: today },
+                    { id: 'tx3', type: 'sub', label: 'فاتورة كهرباء', amount: 400, date: today }
+                  ]
+                },
+                {
+                  id: 'tab_car',
+                  name: 'صيانة السيارة',
+                  pinned: false,
+                  balance: 2200,
+                  tx: [
+                    { id: 'tx4', type: 'add', label: 'مبلغ مجنّب شهري', amount: 2200, date: yday }
+                  ]
+                },
+                {
+                  id: 'tab_travel',
+                  name: 'طوارئ',
+                  pinned: false,
+                  balance: 3500,
+                  tx: [
+                    { id: 'tx5', type: 'add', label: 'رصيد ابتدائي', amount: 3500, date: yday }
+                  ]
+                }
+              ],
+              requestGroups: [
+                {
+                  id: 'grp_1',
+                  name: 'طلبات البيت الأسبوعية',
+                  budget: 800,
+                  reminder: new Date(Date.now() + 86400000).toISOString().slice(0, 16),
+                  pinned: true,
+                  items: [
+                    { id: 'ri1', text: 'لبن ٢ لتر', price: 90, done: false },
+                    { id: 'ri2', text: 'بيض كرتونة', price: 165, done: false },
+                    { id: 'ri3', text: 'سكر وأرز', price: 140, done: true },
+                    { id: 'ri4', text: 'عيش بلدي', price: 25, done: true }
+                  ]
+                }
+              ],
+              monthly: {
+                activeMonth: cm,
+                months: {
+                  [cm]: {
+                    label: formatMonthLabel(cm, 'ar'),
+                    budget: 5000,
+                    archived: false,
+                    messages: [
+                      { id: 'm1', raw: 'عيش وفول 35', label: 'عيش وفول', price: 35, date: yday, edited: false },
+                      { id: 'm2', raw: 'فراخ وخضار 320', label: 'فراخ وخضار', price: 320, date: yday, edited: false },
+                      { id: 'm3', raw: 'لبن وقهوة 115', label: 'لبن وقهوة', price: 115, date: today, edited: false }
+                    ]
+                  },
+                  [pm]: {
+                    label: formatMonthLabel(pm, 'ar'),
+                    budget: 4500,
+                    archived: true,
+                    messages: [
+                      { id: 'mp1', raw: 'مستلزمات شهرية 1250', label: 'مستلزمات شهرية', price: 1250, date: new Date(Date.now() - 86400000 * 32).toISOString(), edited: false },
+                      { id: 'mp2', raw: 'فاتورة نت 260', label: 'فاتورة نت', price: 260, date: new Date(Date.now() - 86400000 * 30).toISOString(), edited: false }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              id: 'acc_personal',
+              name: 'حسابي الخاص',
+              email: 'me@aapocket.app',
+              color: '#4f46e5',
+              activeTabId: 'tab_p1',
+              tabs: [
+                {
+                  id: 'tab_p1',
+                  name: 'كتب وكورسات',
+                  pinned: true,
+                  balance: 900,
+                  tx: [{ id: 'txp1', type: 'add', label: 'رصيد ابتدائي', amount: 900, date: today }]
+                }
+              ],
+              requestGroups: [
+                {
+                  id: 'grp_p1',
+                  name: 'مشتريات شخصية',
+                  budget: 500,
+                  reminder: '',
+                  pinned: false,
+                  items: [{ id: 'rip1', text: 'شاحن سريع', price: 280, done: false }]
+                }
+              ],
+              monthly: {
+                activeMonth: cm,
+                months: {
+                  [cm]: {
+                    label: formatMonthLabel(cm, 'ar'),
+                    budget: 1500,
+                    archived: false,
+                    messages: []
+                  }
+                }
+              }
+            }
+          ]
+        };
+      }
+
+      function formatMonthLabel(ym, lang) {
+        const [y, m] = ym.split('-').map(Number);
+        const d = new Date(y, m - 1, 1);
+        return d.toLocaleDateString(lang === 'en' ? 'en-US' : 'ar-EG', { month: 'long', year: 'numeric' });
+      }
+
+      const PREFS_KEY = 'aa_pocket_prefs';
+      let prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); } catch (e) { prefs = {}; }
+      function emptyAccount(email, name) {
+        const cm = currentMonthKey();
+        return { id: 'acc_cloud', name: name || email || 'A&A Pocket', email: email || '', color: '#0b785c',
+          activeTabId: null, tabs: [], requestGroups: [],
+          monthly: { activeMonth: cm, months: { [cm]: { label: formatMonthLabel(cm, 'ar'), budget: 0, archived: false, messages: [] } } } };
+      }
+      let state = { lang: prefs.lang || 'ar', dark: !!prefs.dark, signedIn: false,
+        lastMode: prefs.lastMode || 'pockets', activeAccountId: 'acc_cloud', accounts: [emptyAccount('', '')] };
+
+      let activeTxMode = 'add'; // 'add' | 'sub' | 'set'
+      let authMode = 'login';
+      let toastTimer = null;
+
+      function save() {
+        try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: state.lang, dark: state.dark, lastMode: state.lastMode })); } catch (e) {}
+        scheduleCloudSave();
+      }
+      function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || key; }
+      function getAcc() {
+        return state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
+      }
+      function getActiveTab(acc) {
+        if (!acc.tabs.length) return null;
+        return acc.tabs.find(tab => tab.id === acc.activeTabId) || acc.tabs[0];
+      }
+      function fmtNum(n) {
+        const v = Number(n) || 0;
+        return v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      }
+      function fmtTime(iso) {
+        if (!iso) return '';
+        return new Date(iso).toLocaleTimeString(state.lang === 'en' ? 'en-US' : 'ar-EG', { hour: '2-digit', minute: '2-digit' });
+      }
+      function fmtDateTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        return d.toLocaleDateString(state.lang === 'en' ? 'en-US' : 'ar-EG', { day: 'numeric', month: 'short' }) + ' · ' + fmtTime(iso);
+      }
+      function dayKey(iso) {
+        const d = new Date(iso);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function dayLabel(iso) {
+        const d = new Date(iso);
+        const now = new Date();
+        const k = dayKey(iso);
+        if (k === dayKey(now.toISOString())) return t('today');
+        if (k === dayKey(new Date(Date.now() - 86400000).toISOString())) return t('yesterday');
+        return d.toLocaleDateString(state.lang === 'en' ? 'en-US' : 'ar-EG', { weekday: 'short', day: 'numeric', month: 'long' });
+      }
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+
+      /* ========== SUPABASE AUTH + SYNC (real backend) ========== */
+      const sb = supabase.createClient('https://rjqulxswpyqmabumxdkw.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJqcXVseHN3cHlxbWFidW14ZGt3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDE0MzgsImV4cCI6MjExNDExNzQzOH0.O4PdSQ83V_VOkdLKftTH2Bt2Ofl0lGfcC8wARzqzsxE');
+      let currentUser = null, cloudChannel = null, lastSavedJson = '', saveTimer = null, recoveryMode = false;
+
+      function authErrorText(e) {
+        const m = (e && e.message || '').toLowerCase();
+        const en = state.lang === 'en';
+        if (m.includes('invalid login credentials')) return en ? 'Wrong email or password.' : 'الإيميل أو كلمة السر غلط.';
+        if (m.includes('already registered') || m.includes('already exists')) return en ? 'This email is already registered, sign in instead.' : 'الإيميل ده مسجل قبل كده، سجل دخول.';
+        if (m.includes('password')) return en ? 'Password too weak, use at least 6 characters.' : 'كلمة السر ضعيفة، خليها ٦ حروف أو أكتر.';
+        if (m.includes('invalid email') || m.includes('unable to validate')) return en ? 'Invalid email address.' : 'الإيميل مش مظبوط، اتأكد منه.';
+        if (m.includes('email not confirmed')) return en ? 'Confirm your email first, then sign in.' : 'أكّد الإيميل من الرسالة اللي وصلتك الأول، وبعدين سجل دخول.';
+        if (m.includes('rate limit') || m.includes('too many')) return en ? 'Too many attempts, wait a bit.' : 'محاولات كتير، استنى شوية وجرب تاني.';
+        if (m.includes('fetch') || m.includes('network')) return en ? 'No connection, check the internet.' : 'مفيش نت، اتأكد من الاتصال وجرب تاني.';
+        return en ? 'Something went wrong, try again.' : 'حصلت مشكلة، جرب تاني.';
+      }
+
+      /* ---- legacy {tabs,reqGroups} -> Gemini account ---- */
+      function legacyToAccount(d, user) {
+        const acc = emptyAccount(user.email, (user.user_metadata && user.user_metadata.name) || user.email);
+        const tabs = (d && Array.isArray(d.tabs)) ? d.tabs : [];
+        acc.tabs = tabs.map(tb => {
+          const movs = Array.isArray(tb.movs) ? tb.movs : [];
+          return { id: tb.id || uid(), name: tb.name || '', pinned: !!tb.pinned,
+            balance: +movs.reduce((sum, m) => sum + (m.type === 'add' ? +m.amount || 0 : -(+m.amount || 0)), 0).toFixed(2),
+            tx: movs.map(m => ({ id: m.id || uid(), type: m.type === 'add' ? 'add' : 'sub', label: m.label || '',
+              amount: +m.amount || 0, date: new Date(m.ts || Date.now()).toISOString() })) };
+        });
+        acc.activeTabId = acc.tabs.length ? acc.tabs[0].id : null;
+        const groups = (d && Array.isArray(d.reqGroups)) ? d.reqGroups : [];
+        acc.requestGroups = groups.filter(g => !g.monthly).map(g => ({
+          id: g.id || uid(), name: g.name || '', budget: +g.budget || 0, reminder: g.reminder || '', pinned: !!g.pinned,
+          items: (Array.isArray(g.items) ? g.items : []).map(i => ({ id: i.id || uid(), text: i.text || '',
+            price: +i.price || 0, done: !!i.done, star: !!i.star, by: i.by || '', ts: i.ts || null }))
+        }));
+        const cm = currentMonthKey();
+        const months = {};
+        groups.filter(g => g.monthly).forEach(g => {
+          const items = Array.isArray(g.items) ? g.items : [];
+          const firstTs = items.map(i => i.ts).filter(Boolean).sort()[0];
+          const key = firstTs ? (() => { const dt = new Date(firstTs); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0'); })() : cm;
+          if (!months[key]) months[key] = { label: formatMonthLabel(key, state.lang), budget: 0, archived: key < cm, messages: [], _gid: g.id || uid(), _gname: g.name || '', _reminder: g.reminder || '' };
+          months[key].budget += +g.budget || 0;
+          items.forEach(i => months[key].messages.push({ id: i.id || uid(), raw: i.text || '', label: i.text || '',
+            price: +i.price || 0, date: new Date(i.ts || Date.now()).toISOString(), edited: false,
+            by: i.by || '', star: !!i.star }));
+        });
+        if (!Object.keys(months).length) months[cm] = { label: formatMonthLabel(cm, state.lang), budget: 0, archived: false, messages: [] };
+        acc.monthly = { activeMonth: months[cm] ? cm : Object.keys(months).sort().reverse()[0], months };
+        return acc;
+      }
+
+      /* ---- Gemini account -> legacy {tabs,reqGroups} ---- */
+      function accountToLegacy(acc) {
+        const tabs = acc.tabs.map(tb => {
+          const movs = []; let running = 0;
+          [...tb.tx].sort((a, b) => new Date(a.date) - new Date(b.date)).forEach(tx => {
+            const amt = +tx.amount || 0; const ts = new Date(tx.date).getTime() || Date.now();
+            if (tx.type === 'add') { movs.push({ id: tx.id, type: 'add', label: tx.label, amount: amt, ts }); running += amt; }
+            else if (tx.type === 'sub') { movs.push({ id: tx.id, type: 'sub', label: tx.label, amount: amt, ts }); running -= amt; }
+            else { const diff = +(amt - running).toFixed(2);
+              if (diff !== 0) movs.push({ id: tx.id, type: diff > 0 ? 'add' : 'sub', label: tx.label, amount: Math.abs(diff), ts });
+              running = amt; }
+          });
+          const balDiff = +((+tb.balance || 0) - running).toFixed(2);
+          if (balDiff !== 0) movs.push({ id: uid(), type: balDiff > 0 ? 'add' : 'sub',
+            label: state.lang === 'en' ? 'Balance adjustment' : 'تعديل رصيد', amount: Math.abs(balDiff), ts: Date.now() });
+          return { id: tb.id, name: tb.name, pinned: !!tb.pinned, movs };
+        });
+        const reqGroups = acc.requestGroups.map(g => ({ id: g.id, name: g.name, budget: +g.budget || 0,
+          reminder: g.reminder || '', monthly: false, pinned: !!g.pinned,
+          items: g.items.map(i => { if (!i.ts) i.ts = Date.now(); if (!i.by && currentUser) i.by = currentUser.email.split('@')[0];
+            return { id: i.id, text: i.text, price: +i.price || 0, done: !!i.done, star: !!i.star, by: i.by || '', ts: i.ts }; }) }));
+        Object.keys(acc.monthly.months).sort().forEach(key => {
+          const mo = acc.monthly.months[key];
+          if (!mo.messages.length && !mo.budget && !mo._gid) return;
+          if (!mo._gid) mo._gid = uid();
+          reqGroups.push({ id: mo._gid, name: mo._gname || (state.lang === 'en' ? 'Monthly' : 'طلبات الشهر'),
+            budget: +mo.budget || 0, reminder: mo._reminder || '', monthly: true,
+            items: mo.messages.map(m => ({ id: m.id, text: m.label, price: +m.price || 0, done: true,
+              star: !!m.star, by: m.by || (currentUser ? currentUser.email.split('@')[0] : ''),
+              ts: new Date(m.date).getTime() || Date.now() })) });
+        });
+        return { tabs, reqGroups };
+      }
+
+      function scheduleCloudSave() {
+        if (!currentUser || !state.signedIn) return;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(cloudSave, 400);
+      }
+      async function cloudSave() {
+        if (!currentUser) return;
+        const data = accountToLegacy(getAcc());
+        lastSavedJson = JSON.stringify(data);
+        const { error } = await sb.from('user_data').upsert({ user_id: currentUser.id, data, updated_at: new Date().toISOString() });
+        if (error) showToast(state.lang === 'en' ? 'Save failed, check connection.' : 'الحفظ فشل، اتأكد من النت.');
+      }
+      async function loadCloudData() {
+        if (!currentUser) return;
+        const { data, error } = await sb.from('user_data').select('data').eq('user_id', currentUser.id).maybeSingle();
+        if (error) { showToast(state.lang === 'en' ? 'Could not load data.' : 'مش قادر أجيب البيانات، اتأكد من النت.'); return; }
+        const d = data ? data.data : { tabs: [], reqGroups: [] };
+        lastSavedJson = JSON.stringify(d);
+        const mode = state.lastMode;
+        state.accounts = [legacyToAccount(d, currentUser)];
+        state.activeAccountId = 'acc_cloud'; state.lastMode = mode; state.signedIn = true;
+        render(); renderDrawerAccounts();
+      }
+      function subscribeCloud() {
+        if (cloudChannel) { sb.removeChannel(cloudChannel); cloudChannel = null; }
+        if (!currentUser) return;
+        cloudChannel = sb.channel('user_data-' + currentUser.id)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'user_data', filter: 'user_id=eq.' + currentUser.id }, payload => {
+            const d = payload.new && payload.new.data;
+            if (!d || JSON.stringify(d) === lastSavedJson) return;
+            lastSavedJson = JSON.stringify(d);
+            const mode = state.lastMode;
+            state.accounts = [legacyToAccount(d, currentUser)];
+            state.activeAccountId = 'acc_cloud'; state.lastMode = mode;
+            render();
+          }).subscribe();
+      }
+
+      /* ---- multi-account switching (saved sessions, same key as current app) ---- */
+      function savedAccounts() { try { return JSON.parse(localStorage.getItem('aapocket_accounts') || '[]'); } catch (e) { return []; } }
+      function storeAccount(session) {
+        if (!session || !session.user || !session.refresh_token) return;
+        const list = savedAccounts().filter(a => a.email !== session.user.email);
+        list.push({ email: session.user.email, access_token: session.access_token, refresh_token: session.refresh_token });
+        localStorage.setItem('aapocket_accounts', JSON.stringify(list));
+      }
+      async function switchAccount(email) {
+        const a = savedAccounts().find(x => x.email === email);
+        if (!a) return;
+        if (currentUser && currentUser.email === email) { closeDrawer(); return; }
+        let { data, error } = await sb.auth.setSession({ access_token: a.access_token, refresh_token: a.refresh_token });
+        if (error || !data.session) {
+          const r = await sb.auth.refreshSession({ refresh_token: a.refresh_token });
+          if (r.error || !r.data.session) { showToast(state.lang === 'en' ? 'Session expired, add the account and sign in once.' : 'جلسة الحساب ده انتهت، دوس «إضافة حساب» وسجل دخول بيه مرة واحدة.'); return; }
+          data = r.data;
+        }
+        storeAccount(data.session); closeDrawer();
+      }
+      function onUser(user) {
+        currentUser = user;
+        if (!user) {
+          if (cloudChannel) { sb.removeChannel(cloudChannel); cloudChannel = null; }
+          state.signedIn = false; state.accounts = [emptyAccount('', '')]; state.activeAccountId = 'acc_cloud';
+          render(); return;
+        }
+        loadCloudData(); subscribeCloud();
+        if (recoveryMode) { recoveryMode = false; setTimeout(() => document.getElementById('drawerPasswordBtn').click(), 600); }
+      }
+      function initAuth() {
+        sb.auth.onAuthStateChange((event, session) => {
+          if (event === 'PASSWORD_RECOVERY') recoveryMode = true;
+          if (session) storeAccount(session);
+          onUser(session ? session.user : null);
+        });
+        sb.auth.getSession().then(({ data }) => { if (data.session) storeAccount(data.session); onUser(data.session ? data.session.user : null); });
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+
+      // Smart parser: extracts price from end or start of text (supports Arabic/English digits)
+      function normalizeDigits(str) {
+        return str.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.');
+      }
+      function parseLineItem(rawInput) {
+        const raw = rawInput.trim();
+        const norm = normalizeDigits(raw);
+        let label = raw;
+        let price = 0;
+
+        const endMatch = norm.match(/^(.*?)\s+(\d+(?:\.\d+)?)\s*(?:جنيه|ج|egp|le)?$/i);
+        const startMatch = norm.match(/^(\d+(?:\.\d+)?)\s*(?:جنيه|ج|egp|le)?\s+(.+)$/i);
+        if (endMatch && endMatch[1].trim()) {
+          price = parseFloat(endMatch[2]);
+          label = endMatch[1].trim().replace(/[-–:]+$/, '').trim();
+        } else if (startMatch && startMatch[2].trim()) {
+          price = parseFloat(startMatch[1]);
+          label = startMatch[2].trim();
+        }
+        return { raw, label: label || raw, price: Number.isFinite(price) ? price : 0 };
+      }
+
+      function applyI18nAndTheme() {
+        const isEn = state.lang === 'en';
+        document.documentElement.lang = isEn ? 'en' : 'ar';
+        document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+        document.documentElement.classList.toggle('dark', !!state.dark);
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          el.textContent = t(key);
+        });
+
+        const drawerLangLabel = document.getElementById('drawerLangLabel');
+        if (drawerLangLabel) drawerLangLabel.textContent = isEn ? 'العربية' : 'English';
+        const authLangBtn = document.getElementById('authLangBtn');
+        if (authLangBtn) authLangBtn.textContent = isEn ? 'العربية' : 'English';
+        const drawerThemeLabel = document.getElementById('drawerThemeLabel');
+        if (drawerThemeLabel) drawerThemeLabel.textContent = state.dark ? t('on') : t('off');
+
+        const chatInput = document.getElementById('monthlyChatInput');
+        if (chatInput) {
+          chatInput.placeholder = isEn ? 'e.g., Milk 45 or Groceries 120.5' : 'مثلاً: لبن 45 أو خضار وفاكهة 120.5';
+        }
+
+        // Drawer side positioning for RTL/LTR
+        const panel = document.getElementById('drawerPanel');
+        if (panel) {
+          panel.classList.remove('left-0', 'right-0', 'translate-x-full', '-translate-x-full');
+          if (isEn) panel.classList.add('right-0');
+          else panel.classList.add('left-0');
+        }
+      }
+
+      function openModal(title, bodyHtml, onReady) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = bodyHtml;
+        document.getElementById('modalOverlay').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+        if (onReady) onReady();
+      }
+      function closeModal() {
+        document.getElementById('modalOverlay').classList.add('hidden');
+      }
+
+      function openDrawer() {
+        renderDrawerAccounts();
+        const ov = document.getElementById('drawerOverlay');
+        ov.classList.remove('hidden');
+      }
+      function closeDrawer() {
+        document.getElementById('drawerOverlay').classList.add('hidden');
+      }
+
+      function render() {
+        applyI18nAndTheme();
+
+        const authEl = document.getElementById('authScreen');
+        const shellEl = document.getElementById('appShell');
+        if (!state.signedIn) {
+          authEl.classList.remove('hidden');
+          shellEl.classList.add('hidden');
+          return;
+        }
+        authEl.classList.add('hidden');
+        shellEl.classList.remove('hidden');
+
+        const acc = getAcc();
+        document.getElementById('headerAccountBadge').textContent = acc.name;
+        document.getElementById('drawerActiveEmail').textContent = acc.email;
+
+        const mode = state.lastMode || 'pockets';
+        document.getElementById('modePockets').classList.toggle('hidden', mode !== 'pockets');
+        document.getElementById('modeRequests').classList.toggle('hidden', mode !== 'requests');
+        document.getElementById('modeMonthly').classList.toggle('hidden', mode !== 'monthly');
+
+        const subEl = document.getElementById('headerModeSubtitle');
+        subEl.textContent = mode === 'pockets' ? t('subPockets') : mode === 'requests' ? t('subRequests') : t('subMonthly');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.getAttribute('data-mode') === mode;
+          btn.classList.toggle('text-brand-600', active);
+          btn.classList.toggle('dark:text-emerald-400', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('text-slate-400', !active);
+          btn.classList.toggle('dark:text-slate-500', !active);
+          btn.classList.toggle('font-semibold', !active);
+        });
+
+        if (mode === 'pockets') renderPockets();
+        else if (mode === 'requests') renderRequests();
+        else renderMonthly();
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderDrawerAccounts() {
+        const list = document.getElementById('accountsList');
+        if (!list) return;
+        const saved = savedAccounts();
+        list.innerHTML = saved.length ? saved.map(a => {
+          const active = currentUser && currentUser.email === a.email;
+          return `<button type="button" data-acc-email="${esc(a.email)}" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl border transition ${active ? 'border-brand-500 bg-emerald-50 dark:bg-emerald-950/40' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:#0b785c"></span>
+                <div class="text-start min-w-0"><div class="text-xs font-bold truncate">${esc(a.email)}</div></div>
+              </div>
+              ${active ? '<i data-lucide="check" class="w-4 h-4 text-brand-600 shrink-0"></i>' : ''}
+            </button>`;
+        }).join('') : `<div class="text-xs text-slate-400">${state.lang === 'en' ? 'No saved accounts yet' : 'مفيش حسابات محفوظة لسه'}</div>`;
+        list.querySelectorAll('[data-acc-email]').forEach(btn =>
+          btn.addEventListener('click', () => switchAccount(btn.getAttribute('data-acc-email'))));
+        if (window.lucide) lucide.createIcons();
+      }
+
+      /* ========== MODE 1: POCKETS ========== */
+      function renderPockets() {
+        const acc = getAcc();
+        const total = acc.tabs.reduce((sum, tb) => sum + (Number(tb.balance) || 0), 0);
+        const pinnedCount = acc.tabs.filter(tb => tb.pinned).length;
+        document.getElementById('totalSavedAmount').textContent = fmtNum(total);
+        document.getElementById('pocketsQuickStats').innerHTML = `
+          <span>${acc.tabs.length} ${t('tabsCount')} · ${pinnedCount} ${t('pinnedCount')}</span>
+          <span>${acc.tabs.length ? Math.round((getActiveTab(acc).balance / (total || 1)) * 100) + '% ' + (state.lang === 'en' ? 'in active pocket' : 'في التبويب الحالي') : ''}</span>
+        `;
+
+        const sortedTabs = [...acc.tabs].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        const tabsList = document.getElementById('pocketTabsList');
+        tabsList.innerHTML = sortedTabs.map(tb => {
+          const active = tb.id === acc.activeTabId;
+          return `
+            <div class="shrink-0 flex items-center gap-1 rounded-xl border px-3 py-2 cursor-pointer transition ${active ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'}" data-tab-select="${esc(tb.id)}">
+              <button type="button" class="star-btn p-0.5" data-tab-pin="${esc(tb.id)}" title="Pin">
+                <svg class="w-3.5 h-3.5 ${tb.pinned ? 'text-amber-300 fill-amber-300' : (active ? 'text-white/60' : 'text-slate-300')}" viewBox="0 0 24 24" fill="${tb.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+              </button>
+              <span class="text-xs font-bold whitespace-nowrap">${esc(tb.name)}</span>
+              <span class="text-[10px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300'}">${fmtNum(tb.balance)}</span>
+            </div>
+          `;
+        }).join('');
+
+        tabsList.querySelectorAll('[data-tab-select]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            if (e.target.closest('[data-tab-pin]')) return;
+            acc.activeTabId = el.getAttribute('data-tab-select');
+            save();
+            renderPockets();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
+        tabsList.querySelectorAll('[data-tab-pin]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const tb = acc.tabs.find(x => x.id === btn.getAttribute('data-tab-pin'));
+            if (tb) {
+              tb.pinned = !tb.pinned;
+              save();
+              renderPockets();
+            }
+          });
+        });
+
+        const panel = document.getElementById('activeTabPanel');
+        const activeTab = getActiveTab(acc);
+        if (!activeTab) {
+          panel.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-400">${state.lang === 'en' ? 'Add a pocket to start saving.' : 'أضف تبويباً جديداً للبدء في تجنيب الفلوس.'}</div>`;
+          return;
+        }
+
+        const pct = total > 0 ? Math.max(0, Math.min(100, Math.round((activeTab.balance / total) * 100))) : 0;
+        panel.innerHTML = `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/70 p-4 shadow-sm space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-base text-slate-900 dark:text-white">${esc(activeTab.name)}</h3>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span class="text-2xl font-extrabold tabular-nums text-brand-600 dark:text-emerald-400">${fmtNum(activeTab.balance)}</span>
+                  <span class="text-xs font-semibold text-slate-400">${t('currency')}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="forgottenBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-[11px] font-bold hover:bg-amber-100 transition">+ ${t('forgottenAmount')}</button>
+                <button id="renameTabBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500" title="${t('rename')}"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button id="deleteTabBtn" type="button" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-500" title="${t('delete')}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <div class="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+              <div class="h-full bg-gradient-to-l from-brand-500 to-teal-400 rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+
+            <!-- 3-Way Toggle: Add / Deduct / Edit Balance -->
+            <div class="grid grid-cols-3 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl text-xs font-bold">
+              <button type="button" data-txmode="add" class="txmode-btn py-2 rounded-lg transition ${activeTxMode === 'add' ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-sm' : 'text-slate-500'}">${t('addMoney')}</button>
+              <button type="button" data-txmode="sub" class="txmode-btn py-2 rounded-lg transition ${activeTxMode === 'sub' ? 'bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-300 shadow-sm' : 'text-slate-500'}">${t('deductMoney')}</button>
+              <button type="button" data-txmode="set" class="txmode-btn py-2 rounded-lg transition ${activeTxMode === 'set' ? 'bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-300 shadow-sm' : 'text-slate-500'}">${t('editBalance')}</button>
+            </div>
+
+            <form id="txForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="txLabel" type="text" class="sm:col-span-6 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="${t('itemLabel')}" />
+              <input id="txAmount" type="number" step="0.01" inputmode="decimal" required class="sm:col-span-3 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 tabular-nums" placeholder="${t('amountLabel')}" />
+              <button type="submit" class="sm:col-span-3 py-2.5 rounded-xl text-white text-sm font-bold shadow-sm transition ${activeTxMode === 'add' ? 'bg-emerald-600 hover:bg-emerald-700' : activeTxMode === 'sub' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-amber-600 hover:bg-amber-700'}">
+                ${t('saveBtn')}
+              </button>
+            </form>
+          </div>
+
+          <!-- Transaction Log -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 px-1">${t('txLog')} (${activeTab.tx.length})</h4>
+            <div class="space-y-2">
+              ${activeTab.tx.length ? [...activeTab.tx].reverse().map(tx => `
+                <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/50 px-3 py-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${tx.type === 'add' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400' : tx.type === 'sub' ? 'bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-400' : 'bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-400'}">
+                      <i data-lucide="${tx.type === 'add' ? 'arrow-down-left' : tx.type === 'sub' ? 'arrow-up-right' : 'sliders-horizontal'}" class="w-4 h-4"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${esc(tx.label)}</div>
+                      <div class="text-[10px] text-slate-400">${fmtDateTime(tx.date)}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-sm font-extrabold tabular-nums ${tx.type === 'add' ? 'text-emerald-600 dark:text-emerald-400' : tx.type === 'sub' ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'}">
+                      ${tx.type === 'add' ? '+' : tx.type === 'sub' ? '-' : '='}${fmtNum(tx.amount)}
+                    </span>
+                    <button type="button" data-del-tx="${esc(tx.id)}" class="p-1 text-slate-300 hover:text-rose-500 transition"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+              `).join('') : `<div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-700 p-5 text-center text-xs text-slate-400">${t('noTx')}</div>`}
+            </div>
+          </div>
+        `;
+
+        panel.querySelectorAll('.txmode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeTxMode = btn.getAttribute('data-txmode');
+            renderPockets();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
+
+        document.getElementById('txForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const amt = parseFloat(document.getElementById('txAmount').value);
+          if (!Number.isFinite(amt) || amt < 0) return;
+          const rawLabel = document.getElementById('txLabel').value.trim();
+          const label = rawLabel || (activeTxMode === 'add' ? t('addMoney') : activeTxMode === 'sub' ? t('deductMoney') : t('editBalance'));
+          if (activeTxMode === 'add') activeTab.balance = +(activeTab.balance + amt).toFixed(2);
+          else if (activeTxMode === 'sub') activeTab.balance = +(activeTab.balance - amt).toFixed(2);
+          else activeTab.balance = +amt.toFixed(2);
+
+          activeTab.tx.push({ id: uid(), type: activeTxMode, label, amount: amt, date: nowISO() });
+          save();
+          showToast(state.lang === 'en' ? 'Updated!' : 'تم التحديث!');
+          renderPockets();
+          if (window.lucide) lucide.createIcons();
+        });
+
+        panel.querySelectorAll('[data-del-tx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const txId = btn.getAttribute('data-del-tx');
+            const idx = activeTab.tx.findIndex(x => x.id === txId);
+            if (idx === -1) return;
+            const removed = activeTab.tx[idx];
+            if (removed.type === 'add') activeTab.balance = +(activeTab.balance - removed.amount).toFixed(2);
+            else if (removed.type === 'sub') activeTab.balance = +(activeTab.balance + removed.amount).toFixed(2);
+            activeTab.tx.splice(idx, 1);
+            save();
+            renderPockets();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
+
+        document.getElementById('forgottenBtn').addEventListener('click', () => {
+          openModal(t('forgottenAmount'), `
+            <p class="text-xs text-slate-500 dark:text-slate-400">${state.lang === 'en' ? 'Add a starting amount you forgot to record earlier:' : 'أضف مبلغاً ابتدائياً نسيت إضافته في الأول:'}</p>
+            <input id="mForgottenAmt" type="number" step="0.01" inputmode="decimal" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" placeholder="0" />
+            <div class="flex gap-2 justify-end pt-1">
+              <button type="button" id="mCancel" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">${t('cancelBtn')}</button>
+              <button type="button" id="mSaveForgotten" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">${t('saveBtn')}</button>
+            </div>
+          `, () => {
+            document.getElementById('mCancel').onclick = closeModal;
+            document.getElementById('mSaveForgotten').onclick = () => {
+              const v = parseFloat(document.getElementById('mForgottenAmt').value);
+              if (Number.isFinite(v) && v > 0) {
+                activeTab.balance = +(activeTab.balance + v).toFixed(2);
+                activeTab.tx.push({ id: uid(), type: 'add', label: t('forgottenAmount'), amount: v, date: nowISO() });
+                save();
+                closeModal();
+                renderPockets();
+                if (window.lucide) lucide.createIcons();
+              }
+            };
+          });
+        });
+
+        document.getElementById('renameTabBtn').addEventListener('click', () => {
+          openModal(t('rename'), `
+            <input id="mRenameVal" type="text" value="${esc(activeTab.name)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            <div class="flex gap-2 justify-end pt-1">
+              <button type="button" id="mCancel" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">${t('cancelBtn')}</button>
+              <button type="button" id="mSaveRename" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">${t('saveBtn')}</button>
+            </div>
+          `, () => {
+            document.getElementById('mCancel').onclick = closeModal;
+            document.getElementById('mSaveRename').onclick = () => {
+              const val = document.getElementById('mRenameVal').value.trim();
+              if (val) {
+                activeTab.name = val;
+                save();
+                closeModal();
+                renderPockets();
+                if (window.lucide) lucide.createIcons();
+              }
+            };
+          });
+        });
+
+        document.getElementById('deleteTabBtn').addEventListener('click', () => {
+          openModal(t('delete'), `
+            <p class="text-sm text-slate-600 dark:text-slate-300">${state.lang === 'en' ? `Delete "${esc(activeTab.name)}" and its transactions?` : `هل أنت متأكد من حذف "${esc(activeTab.name)}" بكل حركاته؟`}</p>
+            <div class="flex gap-2 justify-end pt-2">
+              <button type="button" id="mCancel" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">${t('cancelBtn')}</button>
+              <button type="button" id="mConfirmDel" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">${t('delete')}</button>
+            </div>
+          `, () => {
+            document.getElementById('mCancel').onclick = closeModal;
+            document.getElementById('mConfirmDel').onclick = () => {
+              acc.tabs = acc.tabs.filter(x => x.id !== activeTab.id);
+              acc.activeTabId = acc.tabs[0] ? acc.tabs[0].id : null;
+              save();
+              closeModal();
+              renderPockets();
+              if (window.lucide) lucide.createIcons();
+            };
+          });
+        });
+      }
+
+      /* ========== MODE 2: REQUESTS ========== */
+      function renderRequests() {
+        const acc = getAcc();
+        const container = document.getElementById('requestGroupsContainer');
+        if (!acc.requestGroups.length) {
+          container.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-400">${state.lang === 'en' ? 'Create a request group to get started.' : 'أنشئ مجموعة طلبات جديدة للبدء.'}</div>`;
+          return;
+        }
+
+        const groups = [...acc.requestGroups].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        container.innerHTML = groups.map(grp => {
+          const pending = grp.items.filter(i => !i.done);
+          const done = grp.items.filter(i => i.done);
+          const expected = grp.items.reduce((s, i) => s + (Number(i.price) || 0), 0);
+          const actual = done.reduce((s, i) => s + (Number(i.price) || 0), 0);
+
+          return `
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/60 shadow-sm overflow-hidden">
+              <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" class="star-btn p-0.5" data-grp-pin="${esc(grp.id)}" title="Pin">
+                      <svg class="w-3.5 h-3.5 ${grp.pinned ? 'text-amber-400 fill-amber-400' : 'text-slate-300'}" viewBox="0 0 24 24" fill="${grp.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                    </button>
+                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white truncate">${esc(grp.name)}</h3>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    ${grp.reminder ? `<span class="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold"><i data-lucide="bell" class="w-3 h-3"></i>${fmtDateTime(grp.reminder)}</span>` : ''}
+                    ${grp.reminder ? `<button type="button" data-grp-ics="${esc(grp.id)}" class="underline hover:text-brand-600 font-semibold">${t('addToCalendar')}</button>` : ''}
+                  </div>
+                </div>
+                <button type="button" data-grp-del="${esc(grp.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="p-3.5 space-y-3">
+                <!-- Pending Cards -->
+                <div class="space-y-2">
+                  ${pending.map((item, idx) => `
+                    <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 px-3 py-2">
+                      <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+                        <input type="checkbox" data-item-toggle="${esc(grp.id)}:${esc(item.id)}" class="w-4 h-4 accent-brand-600 rounded shrink-0" />
+                        <span class="text-[11px] font-bold text-slate-400 w-4 shrink-0">${idx + 1}.</span>
+                        <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${esc(item.text)}</span>
+                      </label>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <input type="number" step="0.01" inputmode="decimal" value="${item.price || ''}" placeholder="0" data-item-price="${esc(grp.id)}:${esc(item.id)}" class="w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold text-center tabular-nums focus:outline-none focus:ring-1 focus:ring-brand-500" />
+                        <button type="button" data-item-del="${esc(grp.id)}:${esc(item.id)}" class="p-1 text-slate-300 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <!-- Single Item Add -->
+                <form class="flex gap-1.5" data-single-form="${esc(grp.id)}">
+                  <input type="text" required placeholder="${t('addSingle')}..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                  <input type="number" step="0.01" inputmode="decimal" placeholder="${t('currency')}" class="w-20 px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                  <button type="submit" class="px-3 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold shrink-0"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                </form>
+
+                <!-- Bulk Paste Splitter (WhatsApp-style box) -->
+                <details class="rounded-xl border border-dashed border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20">
+                  <summary class="px-3 py-2 text-[11px] font-bold text-brand-700 dark:text-emerald-300 cursor-pointer flex items-center gap-1.5 select-none">
+                    <i data-lucide="list-plus" class="w-3.5 h-3.5"></i>
+                    <span>${t('bulkPaste')}</span>
+                  </summary>
+                  <div class="px-3 pb-3 space-y-2">
+                    <textarea rows="3" data-bulk-text="${esc(grp.id)}" class="w-full p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="${t('bulkPlaceholder')}"></textarea>
+                    <button type="button" data-bulk-btn="${esc(grp.id)}" class="w-full py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">${t('splitBtn')}</button>
+                  </div>
+                </details>
+
+                <!-- Completed Collapsible -->
+                ${done.length ? `
+                  <details class="rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800">
+                    <summary class="px-3 py-2 text-[11px] font-bold text-slate-500 cursor-pointer select-none">✓ ${t('doneSection')} (${done.length})</summary>
+                    <div class="px-2.5 pb-2.5 space-y-1.5">
+                      ${done.map(item => `
+                        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/70 dark:bg-slate-800/50 text-slate-400">
+                          <label class="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
+                            <input type="checkbox" checked data-item-toggle="${esc(grp.id)}:${esc(item.id)}" class="w-4 h-4 accent-brand-600 shrink-0" />
+                            <span class="text-xs line-through truncate">${esc(item.text)}</span>
+                          </label>
+                          <span class="text-[11px] font-bold tabular-nums">${fmtNum(item.price)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </details>
+                ` : ''}
+
+                <!-- Totals Footer -->
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs">
+                  <span class="text-slate-500 dark:text-slate-400 font-semibold">${t('expectedTotal')}: <strong class="text-slate-900 dark:text-white tabular-nums">${fmtNum(expected)} ${t('currency')}</strong></span>
+                  <span class="text-emerald-700 dark:text-emerald-400 font-semibold">${t('actualTotal')}: <strong class="tabular-nums">${fmtNum(actual)} ${t('currency')}</strong></span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-grp-pin]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const g = acc.requestGroups.find(x => x.id === btn.getAttribute('data-grp-pin'));
+            if (g) { g.pinned = !g.pinned; save(); renderRequests(); if (window.lucide) lucide.createIcons(); }
+          });
+        });
+        container.querySelectorAll('[data-grp-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            acc.requestGroups = acc.requestGroups.filter(x => x.id !== btn.getAttribute('data-grp-del'));
+            save(); renderRequests(); if (window.lucide) lucide.createIcons();
+          });
+        });
+        container.querySelectorAll('[data-grp-ics]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const g = acc.requestGroups.find(x => x.id === btn.getAttribute('data-grp-ics'));
+            if (!g || !g.reminder) return;
+            downloadICS(g.name, g.reminder);
+          });
+        });
+        container.querySelectorAll('[data-item-toggle]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const [gid, iid] = chk.getAttribute('data-item-toggle').split(':');
+            const g = acc.requestGroups.find(x => x.id === gid);
+            const it = g && g.items.find(x => x.id === iid);
+            if (it) { it.done = chk.checked; save(); renderRequests(); if (window.lucide) lucide.createIcons(); }
+          });
+        });
+        container.querySelectorAll('[data-item-price]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const [gid, iid] = inp.getAttribute('data-item-price').split(':');
+            const g = acc.requestGroups.find(x => x.id === gid);
+            const it = g && g.items.find(x => x.id === iid);
+            if (it) { it.price = Math.max(0, parseFloat(inp.value) || 0); save(); renderRequests(); if (window.lucide) lucide.createIcons(); }
+          });
+        });
+        container.querySelectorAll('[data-item-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [gid, iid] = btn.getAttribute('data-item-del').split(':');
+            const g = acc.requestGroups.find(x => x.id === gid);
+            if (g) { g.items = g.items.filter(x => x.id !== iid); save(); renderRequests(); if (window.lucide) lucide.createIcons(); }
+          });
+        });
+        container.querySelectorAll('[data-single-form]').forEach(form => {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const gid = form.getAttribute('data-single-form');
+            const g = acc.requestGroups.find(x => x.id === gid);
+            if (!g) return;
+            const inputs = form.querySelectorAll('input');
+            const text = inputs[0].value.trim();
+            const priceVal = parseFloat(inputs[1].value);
+            if (!text) return;
+            const parsed = Number.isFinite(priceVal) ? { label: text, price: priceVal } : parseLineItem(text);
+            g.items.push({ id: uid(), text: parsed.label, price: parsed.price, done: false });
+            save();
+            renderRequests();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
+        container.querySelectorAll('[data-bulk-btn]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const gid = btn.getAttribute('data-bulk-btn');
+            const g = acc.requestGroups.find(x => x.id === gid);
+            const ta = container.querySelector(`[data-bulk-text="${gid}"]`);
+            if (!g || !ta) return;
+            const lines = ta.value.split(/[\n\r,،;+]+|(?:\s-\s)/).map(s => s.trim()).filter(Boolean);
+            if (!lines.length) return;
+            lines.forEach(line => {
+              const parsed = parseLineItem(line.replace(/^[-•*\d.)]+\s*/, ''));
+              if (parsed.label) g.items.push({ id: uid(), text: parsed.label, price: parsed.price, done: false });
+            });
+            save();
+            showToast(state.lang === 'en' ? `Added ${lines.length} items!` : `تم تفنيط وإضافة ${lines.length} طلبات!`);
+            renderRequests();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
+      }
+
+      function downloadICS(title, localDateTime) {
+        const dt = new Date(localDateTime);
+        const pad = n => String(n).padStart(2, '0');
+        const fmt = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+        const end = new Date(dt.getTime() + 30 * 60000);
+        const ics = [
+          'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AA Pocket//EN',
+          'BEGIN:VEVENT',
+          `DTSTART:${fmt(dt)}`,
+          `DTEND:${fmt(end)}`,
+          `SUMMARY:A&A Pocket - ${title}`,
+          'END:VEVENT', 'END:VCALENDAR'
+        ].join('\r\n');
+        const blob = new Blob([ics], { type: 'text/calendar' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'reminder.ics'; a.click();
+        URL.revokeObjectURL(url);
+        showToast(state.lang === 'en' ? 'Calendar reminder downloaded' : 'تم تنزيل تذكير التقويم');
+      }
+
+      /* ========== MODE 3: MONTHLY (WHATSAPP-STYLE) ========== */
+      function renderMonthly() {
+        const acc = getAcc();
+        const monthly = acc.monthly;
+        const keys = Object.keys(monthly.months).sort().reverse();
+        const select = document.getElementById('monthSelect');
+        select.innerHTML = keys.map(k => `<option value="${k}" ${k === monthly.activeMonth ? 'selected' : ''}>${esc(formatMonthLabel(k, state.lang))}${monthly.months[k].archived ? ' 🔒' : ''}</option>`).join('');
+
+        const data = monthly.months[monthly.activeMonth] || { budget: 0, archived: false, messages: [] };
+        const spent = data.messages.reduce((s, m) => s + (Number(m.price) || 0), 0);
+        const rem = (Number(data.budget) || 0) - spent;
+
+        document.getElementById('monthlyBudgetVal').textContent = fmtNum(data.budget);
+        document.getElementById('monthlySpentVal').textContent = fmtNum(spent);
+        document.getElementById('monthlyRemainingVal').textContent = fmtNum(rem);
+        const remBox = document.getElementById('monthlyRemainingBox');
+        const remVal = document.getElementById('monthlyRemainingVal');
+        if (rem < 0) {
+          remBox.className = 'rounded-xl bg-rose-50 dark:bg-rose-950/60 px-2 py-1.5';
+          remVal.className = 'text-sm font-extrabold tabular-nums text-rose-600 dark:text-rose-400';
+        } else {
+          remBox.className = 'rounded-xl bg-emerald-50 dark:bg-emerald-950/60 px-2 py-1.5';
+          remVal.className = 'text-sm font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300';
+        }
+
+        const inputEl = document.getElementById('monthlyChatInput');
+        const sendBtn = document.getElementById('monthlySendBtn');
+        inputEl.disabled = !!data.archived;
+        sendBtn.disabled = !!data.archived;
+        inputEl.placeholder = data.archived ? t('readOnlyMonth') : (state.lang === 'en' ? 'e.g., Milk 45 or Groceries 120.5' : 'مثلاً: لبن 45 أو خضار وفاكهة 120.5');
+
+        const feed = document.getElementById('monthlyChatFeed');
+        if (!data.messages.length) {
+          feed.innerHTML = `<div class="flex items-center justify-center py-12"><div class="rounded-2xl bg-white/85 dark:bg-slate-800/90 px-4 py-3 text-xs text-slate-500 dark:text-slate-300 shadow-sm text-center max-w-xs">${t('emptyChat')}</div></div>`;
+          return;
+        }
+
+        // Group messages by day
+        const groups = {};
+        data.messages.forEach(m => {
+          const dk = dayKey(m.date);
+          if (!groups[dk]) groups[dk] = [];
+          groups[dk].push(m);
+        });
+
+        feed.innerHTML = Object.keys(groups).sort().map(dk => {
+          const msgs = groups[dk];
+          const dayTotal = msgs.reduce((s, m) => s + (Number(m.price) || 0), 0);
+          return `
+            <div class="space-y-2">
+              <div class="sticky top-[174px] z-10 flex justify-center">
+                <div class="px-3 py-1 rounded-full bg-white/95 dark:bg-slate-800/95 shadow-sm text-[11px] font-bold text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700 flex items-center gap-2">
+                  <span>${dayLabel(msgs[0].date)}</span>
+                  <span class="text-brand-600 dark:text-emerald-400 tabular-nums">${fmtNum(dayTotal)} ${t('currency')}</span>
+                </div>
+              </div>
+              ${msgs.map(m => `
+                <div class="flex justify-start">
+                  <div class="chat-bubble rounded-2xl rounded-tr-sm px-3.5 py-2 shadow-sm max-w-[88%] min-w-[140px]">
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="text-sm font-bold text-slate-800 dark:text-slate-100">${esc(m.label)}</span>
+                      ${m.price > 0 ? `<span class="shrink-0 text-xs font-extrabold tabular-nums px-2 py-0.5 rounded-full bg-brand-600 text-white">${fmtNum(m.price)}</span>` : ''}
+                    </div>
+                    <div class="flex items-center justify-between gap-3 mt-1">
+                      <span class="text-[10px] text-slate-500 dark:text-emerald-200/70">${fmtTime(m.date)} ${m.edited ? `· ${t('edited')}` : ''}</span>
+                      ${!data.archived ? `
+                        <div class="flex items-center gap-1.5">
+                          <button type="button" data-msg-edit="${esc(m.id)}" class="text-slate-400 hover:text-brand-700 dark:hover:text-emerald-300"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                          <button type="button" data-msg-del="${esc(m.id)}" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }).join('');
+
+        feed.querySelectorAll('[data-msg-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            data.messages = data.messages.filter(m => m.id !== btn.getAttribute('data-msg-del'));
+            save();
+            renderMonthly();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
+
+        feed.querySelectorAll('[data-msg-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const msg = data.messages.find(m => m.id === btn.getAttribute('data-msg-edit'));
+            if (!msg) return;
+            openModal(state.lang === 'en' ? 'Edit Entry' : 'تعديل الرسالة', `
+              <input id="mEditMsgLabel" type="text" value="${esc(msg.label)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="mEditMsgPrice" type="number" step="0.01" inputmode="decimal" value="${msg.price}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tabular-nums" />
+              <div class="flex gap-2 justify-end pt-1">
+                <button type="button" id="mCancel" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">${t('cancelBtn')}</button>
+                <button type="button" id="mSaveMsg" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">${t('saveBtn')}</button>
+              </div>
+            `, () => {
+              document.getElementById('mCancel').onclick = closeModal;
+              document.getElementById('mSaveMsg').onclick = () => {
+                const nl = document.getElementById('mEditMsgLabel').value.trim();
+                const np = parseFloat(document.getElementById('mEditMsgPrice').value);
+                if (nl) msg.label = nl;
+                if (Number.isFinite(np) && np >= 0) msg.price = np;
+                msg.edited = true;
+                save();
+                closeModal();
+                renderMonthly();
+                if (window.lucide) lucide.createIcons();
+              };
+            });
+          });
+        });
+      }
+
+      /* ========== STATIC EVENT LISTENERS ========== */
+      // Bottom Nav
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lastMode = btn.getAttribute('data-mode');
+          save();
+          render();
+        });
+      });
+
+      // Add New Pocket Tab
+      document.getElementById('addTabBtn').addEventListener('click', () => {
+        openModal(t('newTab'), `
+          <input id="mTabName" type="text" placeholder="${state.lang === 'en' ? 'e.g., Car Maintenance' : 'مثلاً: صيانة السيارة'}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <input id="mTabBal" type="number" step="0.01" inputmode="decimal" placeholder="${state.lang === 'en' ? 'Starting amount (optional)' : 'مبلغ ابتدائي (اختياري)'}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tabular-nums" />
+          <div class="flex gap-2 justify-end pt-1">
+            <button type="button" id="mCancel" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">${t('cancelBtn')}</button>
+            <button type="button" id="mCreateTab" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">${t('saveBtn')}</button>
+          </div>
+        `, () => {
+          document.getElementById('mCancel').onclick = closeModal;
+          document.getElementById('mCreateTab').onclick = () => {
+            const name = document.getElementById('mTabName').value.trim();
+            const bal = parseFloat(document.getElementById('mTabBal').value) || 0;
+            if (!name) return;
+            const acc = getAcc();
+            const nt = {
+              id: uid(),
+              name,
+              pinned: false,
+              balance: bal,
+              tx: bal > 0 ? [{ id: uid(), type: 'add', label: state.lang === 'en' ? 'Starting balance' : 'مبلغ ابتدائي', amount: bal, date: nowISO() }] : []
+            };
+            acc.tabs.push(nt);
+            acc.activeTabId = nt.id;
+            save();
+            closeModal();
+            renderPockets();
+            if (window.lucide) lucide.createIcons();
+          };
+        });
+      });
+
+      // Transfer Between Pockets
+      document.getElementById('openTransferBtn').addEventListener('click', () => {
+        const acc = getAcc();
+        if (acc.tabs.length < 2) {
+          showToast(state.lang === 'en' ? 'Add at least 2 pockets to transfer.' : 'أضف تبويبين على الأقل لنقل الرصيد.');
+          return;
+        }
+        const opts = acc.tabs.map(tb => `<option value="${esc(tb.id)}">${esc(tb.name)} (${fmtNum(tb.balance)})</option>`).join('');
+        openModal(t('transfer'), `
+          <label class="text-[11px] font-bold text-slate-500">${state.lang === 'en' ? 'From' : 'من تبويب'}</label>
+          <select id="mTrFrom" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${opts}</select>
+          <label class="text-[11px] font-bold text-slate-500">${state.lang === 'en' ? 'To' : 'إلى تبويب'}</label>
+          <select id="mTrTo" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${opts}</select>
+          <input id="mTrAmt" type="number" step="0.01" inputmode="decimal" placeholder="${t('amountLabel')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tabular-nums" />
+          <div class="flex gap-2 justify-end pt-1">
+            <button type="button" id="mCancel" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">${t('cancelBtn')}</button>
+            <button type="button" id="mDoTransfer" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">${t('transfer')}</button>
+          </div>
+        `, () => {
+          document.getElementById('mTrTo').selectedIndex = 1;
+          document.getElementById('mCancel').onclick = closeModal;
+          document.getElementById('mDoTransfer').onclick = () => {
+            const from = acc.tabs.find(x => x.id === document.getElementById('mTrFrom').value);
+            const to = acc.tabs.find(x => x.id === document.getElementById('mTrTo').value);
+            const amt = parseFloat(document.getElementById('mTrAmt').value);
+            if (!from || !to || from.id === to.id || !Number.isFinite(amt) || amt <= 0) return;
+            from.balance = +(from.balance - amt).toFixed(2);
+            to.balance = +(to.balance + amt).toFixed(2);
+            const now = nowISO();
+            from.tx.push({ id: uid(), type: 'sub', label: `${state.lang === 'en' ? 'Transfer to' : 'تحويل إلى'} ${to.name}`, amount: amt, date: now });
+            to.tx.push({ id: uid(), type: 'add', label: `${state.lang === 'en' ? 'Transfer from' : 'تحويل من'} ${from.name}`, amount: amt, date: now });
+            save();
+            closeModal();
+            showToast(state.lang === 'en' ? 'Transferred!' : 'تم نقل الرصيد بنجاح!');
+            renderPockets();
+            if (window.lucide) lucide.createIcons();
+          };
+        });
+      });
+
+      // New Request Group
+      document.getElementById('newGroupBtn').addEventListener('click', () => {
+        openModal(t('newGroup'), `
+          <input id="mGrpName" type="text" placeholder="${state.lang === 'en' ? 'Group name' : 'اسم المجموعة (مثلاً: طلبات البيت)'}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <label class="block text-[11px] font-bold text-slate-500">${state.lang === 'en' ? 'Reminder (optional)' : 'تاريخ ووقت التنبيه (اختياري)'}</label>
+          <input id="mGrpRem" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <div class="flex gap-2 justify-end pt-1">
+            <button type="button" id="mCancel" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">${t('cancelBtn')}</button>
+            <button type="button" id="mCreateGrp" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">${t('saveBtn')}</button>
+          </div>
+        `, () => {
+          document.getElementById('mCancel').onclick = closeModal;
+          document.getElementById('mCreateGrp').onclick = () => {
+            const name = document.getElementById('mGrpName').value.trim();
+            if (!name) return;
+            const acc = getAcc();
+            acc.requestGroups.push({
+              id: uid(),
+              name,
+              budget: 0,
+              reminder: document.getElementById('mGrpRem').value || '',
+              pinned: false,
+              items: []
+            });
+            save();
+            closeModal();
+            renderRequests();
+            if (window.lucide) lucide.createIcons();
+          };
+        });
+      });
+
+      // Monthly Chat Form & Live Parser Hint
+      const chatInput = document.getElementById('monthlyChatInput');
+      const parserHint = document.getElementById('monthlyParserHint');
+      chatInput.addEventListener('input', () => {
+        const val = chatInput.value.trim();
+        if (!val) { parserHint.classList.add('hidden'); return; }
+        const p = parseLineItem(val);
+        if (p.price > 0) {
+          parserHint.textContent = state.lang === 'en'
+            ? `Detected: "${p.label}" — ${fmtNum(p.price)} EGP`
+            : `سيتم التسجيل: "${p.label}" — السعر: ${fmtNum(p.price)} جنيه`;
+          parserHint.classList.remove('hidden');
+        } else {
+          parserHint.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('monthlyChatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const acc = getAcc();
+        const data = acc.monthly.months[acc.monthly.activeMonth];
+        if (!data || data.archived) return;
+        const val = chatInput.value.trim();
+        if (!val) return;
+        const p = parseLineItem(val);
+        data.messages.push({ id: uid(), raw: p.raw, label: p.label, price: p.price, date: nowISO(), edited: false });
+        chatInput.value = '';
+        parserHint.classList.add('hidden');
+        save();
+        renderMonthly();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('monthSelect').addEventListener('change', (e) => {
+        getAcc().monthly.activeMonth = e.target.value;
+        save();
+        renderMonthly();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('editBudgetBtn').addEventListener('click', () => {
+        const data = getAcc().monthly.months[getAcc().monthly.activeMonth];
+        if (!data) return;
+        openModal(t('editBudget'), `
+          <input id="mBudgetVal" type="number" step="0.01" inputmode="decimal" value="${data.budget || 0}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tabular-nums" />
+          <div class="flex gap-2 justify-end pt-1">
+            <button type="button" id="mCancel" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">${t('cancelBtn')}</button>
+            <button type="button" id="mSaveBudget" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">${t('saveBtn')}</button>
+          </div>
+        `, () => {
+          document.getElementById('mCancel').onclick = closeModal;
+          document.getElementById('mSaveBudget').onclick = () => {
+            data.budget = Math.max(0, parseFloat(document.getElementById('mBudgetVal').value) || 0);
+            save(); closeModal(); renderMonthly();
+          };
+        });
+      });
+
+      document.getElementById('newMonthBtn').addEventListener('click', () => {
+        openModal(state.lang === 'en' ? 'Start New Month' : 'بدء شهر جديد', `
+          <input id="mNewMonthKey" type="month" value="${currentMonthKey()}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <input id="mNewMonthBudget" type="number" step="0.01" inputmode="decimal" placeholder="${t('budgetLabel')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tabular-nums" />
+          <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <input id="mArchiveOld" type="checkbox" checked class="accent-brand-600" />
+            <span>${state.lang === 'en' ? 'Archive current month (read-only)' : 'أرشفة الشهر الحالي (للقراءة فقط)'}</span>
+          </label>
+          <div class="flex gap-2 justify-end pt-1">
+            <button type="button" id="mCancel" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">${t('cancelBtn')}</button>
+            <button type="button" id="mCreateMonth" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">${t('saveBtn')}</button>
+          </div>
+        `, () => {
+          document.getElementById('mCancel').onclick = closeModal;
+          document.getElementById('mCreateMonth').onclick = () => {
+            const acc = getAcc();
+            const key = document.getElementById('mNewMonthKey').value || currentMonthKey();
+            const budget = parseFloat(document.getElementById('mNewMonthBudget').value) || 0;
+            if (document.getElementById('mArchiveOld').checked && acc.monthly.months[acc.monthly.activeMonth]) {
+              acc.monthly.months[acc.monthly.activeMonth].archived = true;
+            }
+            if (!acc.monthly.months[key]) {
+              acc.monthly.months[key] = { label: formatMonthLabel(key, state.lang), budget, archived: false, messages: [] };
+            } else {
+              acc.monthly.months[key].archived = false;
+              if (budget > 0) acc.monthly.months[key].budget = budget;
+            }
+            acc.monthly.activeMonth = key;
+            save(); closeModal(); renderMonthly(); if (window.lucide) lucide.createIcons();
+          };
+        });
+      });
+
+      // Drawer & Settings
+      document.getElementById('menuOpenBtn').addEventListener('click', openDrawer);
+      document.getElementById('menuCloseBtn').addEventListener('click', closeDrawer);
+      document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+      document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+      document.getElementById('modalOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'modalOverlay') closeModal();
+      });
+
+      function toggleLang() {
+        state.lang = state.lang === 'ar' ? 'en' : 'ar';
+        save();
+        render();
+        renderDrawerAccounts();
+      }
+      function toggleTheme() {
+        state.dark = !state.dark;
+        save();
+        render();
+      }
+
+      document.getElementById('drawerLangBtn').addEventListener('click', toggleLang);
+      document.getElementById('authLangBtn').addEventListener('click', toggleLang);
+      document.getElementById('drawerThemeBtn').addEventListener('click', toggleTheme);
+      document.getElementById('themeQuickBtn').addEventListener('click', toggleTheme);
+
+      document.getElementById('addAccountBtn').addEventListener('click', async () => {
+        closeDrawer();
+        await sb.auth.signOut({ scope: 'local' });
+        showToast(state.lang === 'en' ? 'Sign in with the other account' : 'سجل دخول بالحساب التاني');
+      });
+
+      document.getElementById('drawerPasswordBtn').addEventListener('click', () => {
+        closeDrawer();
+        openModal(t('changePw'), `
+          <input id="mCurPw" type="password" placeholder="${state.lang === 'en' ? 'Current password' : 'كلمة السر الحالية'}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <input id="mNewPw" type="password" placeholder="${state.lang === 'en' ? 'New password (min 6 chars)' : 'كلمة السر الجديدة (6 أحرف على الأقل)'}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <input id="mNewPw2" type="password" placeholder="${state.lang === 'en' ? 'Confirm new password' : 'اكتب الجديدة تاني للتأكيد'}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <div class="flex gap-2 justify-end pt-1">
+            <button type="button" id="mCancel" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">${t('cancelBtn')}</button>
+            <button type="button" id="mSavePw" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">${t('saveBtn')}</button>
+          </div>
+        `, () => {
+          document.getElementById('mCancel').onclick = closeModal;
+          document.getElementById('mSavePw').onclick = async () => {
+            const cur = document.getElementById('mCurPw').value;
+            const pw = document.getElementById('mNewPw').value;
+            const pw2 = document.getElementById('mNewPw2').value;
+            if (pw.length < 6) { showToast(state.lang === 'en' ? 'At least 6 characters' : '6 أحرف على الأقل'); return; }
+            if (pw !== pw2) { showToast(state.lang === 'en' ? 'Passwords do not match' : 'كلمة السر الجديدة مش زي التأكيد'); return; }
+            if (cur && currentUser) {
+              const { error: e1 } = await sb.auth.signInWithPassword({ email: currentUser.email, password: cur });
+              if (e1) { showToast(state.lang === 'en' ? 'Current password is wrong' : 'كلمة السر الحالية غلط'); return; }
+            }
+            const { error } = await sb.auth.updateUser({ password: pw });
+            if (error) { showToast(authErrorText(error)); return; }
+            closeModal();
+            showToast(state.lang === 'en' ? 'Password changed. Share the new one with your partner.' : 'اتغيرت كلمة السر ✅ ادّي الجديدة للي بيشتغل معاك.');
+          };
+        });
+      });
+
+      document.getElementById('drawerExportBtn').addEventListener('click', () => {
+        const acc = getAcc();
+        const rows = [['Pocket', 'Type', 'Label', 'Amount', 'Date']];
+        acc.tabs.forEach(tb => {
+          tb.tx.forEach(tx => rows.push([tb.name, tx.type, tx.label, tx.amount, tx.date]));
+        });
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'aa-pocket-transactions.csv'; a.click();
+        URL.revokeObjectURL(url);
+        closeDrawer();
+        showToast(state.lang === 'en' ? 'CSV exported!' : 'تم تصدير السجل بصيغة CSV!');
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        if (currentUser) localStorage.setItem('aapocket_accounts', JSON.stringify(savedAccounts().filter(a => a.email !== currentUser.email)));
+        closeDrawer();
+        await sb.auth.signOut();
+      });
+
+      // Auth Screen Events
+      document.getElementById('authTabLogin').addEventListener('click', () => {
+        authMode = 'login';
+        document.getElementById('authNameWrap').classList.add('hidden');
+        document.getElementById('authSubmitBtn').textContent = t('loginBtn');
+        document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-sm font-bold bg-white dark:bg-slate-700 text-brand-600 dark:text-emerald-300 shadow-sm transition';
+        document.getElementById('authTabSignup').className = 'py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400 transition';
+      });
+      document.getElementById('authTabSignup').addEventListener('click', () => {
+        authMode = 'signup';
+        document.getElementById('authNameWrap').classList.remove('hidden');
+        document.getElementById('authSubmitBtn').textContent = t('signupBtn');
+        document.getElementById('authTabSignup').className = 'py-2 rounded-lg text-sm font-bold bg-white dark:bg-slate-700 text-brand-600 dark:text-emerald-300 shadow-sm transition';
+        document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400 transition';
+      });
+      document.getElementById('authForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value;
+        const btn = document.getElementById('authSubmitBtn');
+        btn.disabled = true;
+        try {
+          if (authMode === 'signup') {
+            const name = document.getElementById('authName').value.trim();
+            const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name } } });
+            if (error) {
+              const m = (error.message || '').toLowerCase();
+              if (m.includes('already registered') || m.includes('already exists')) {
+                const r = await sb.auth.signInWithPassword({ email, password });
+                if (!r.error) { showToast(state.lang === 'en' ? 'Account already exists, signed you in' : 'الحساب موجود أصلًا، دخلناك عليه ✅'); return; }
+              }
+              showToast(authErrorText(error)); return;
+            }
+            if (!data.session) showToast(state.lang === 'en' ? 'Account created. Confirm your email if asked, then sign in.' : 'اتعمل الحساب ✅ أكّد الإيميل لو طلب، وبعدين سجل دخول.');
+            else showToast(state.lang === 'en' ? 'Account created. Share email + password with your partner.' : 'الحساب اتعمل ✅ ادّي نفس الإيميل وكلمة السر للي هيشتغل معاك.');
+          } else {
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) showToast(authErrorText(error));
+          }
+        } finally { btn.disabled = false; }
+      });
+      document.getElementById('authResetBtn').addEventListener('click', async () => {
+        const email = document.getElementById('authEmail').value.trim();
+        if (!email) { showToast(state.lang === 'en' ? 'Type your email first' : 'اكتب الإيميل الأول'); return; }
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+        showToast(error ? authErrorText(error) : (state.lang === 'en' ? 'Reset link sent to your email' : 'بعتنا رابط تعيين كلمة سر جديدة على الإيميل ✅'));
+      });
+
+      render();
+      initAuth();
+    })();
+  </script>
+</body>
 </html>
