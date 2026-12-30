@@ -134,18 +134,18 @@ header{position:relative}
 </div>
 <div class="seg">
 <button id="segAdd" class="on-add">➕ أضيف فلوس</button>
-<button id="segSub">➖ أخصم فلوس</button>
+<button id="segSub">➖ أخصم فلوس</button><button id="segEdit">✏️ أعدّل مبلغ</button>
 </div>
-<div id="movErr" class="err"></div>
-<input id="movLabel" placeholder="اسم الحاجة (زي: مرتب، دفعت فاتورة)">
-<input id="movAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ بالجنيه">
-<button id="movBtn" class="btn">سجّل الحركة</button>
 <div id="editBox" class="hidden" style="background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:14px;margin-top:16px">
 <h2>✏️ تعديل الحركة</h2>
 <input id="editLabel" placeholder="اسم الحاجة">
 <input id="editAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ الصح بالجنيه">
 <div class="row"><button id="editSaveBtn" class="btn">حفظ التعديل</button><button id="editCancelBtn" class="small">إلغاء</button></div>
 <div id="editErr" class="err" style="margin-top:10px"></div></div>
+<div id="movErr" class="err"></div>
+<input id="movLabel" placeholder="اسم الحاجة (زي: مرتب، دفعت فاتورة)">
+<input id="movAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ بالجنيه">
+<button id="movBtn" class="btn">سجّل الحركة</button>
 <h2 style="margin-top:20px">سجل الحركات</h2>
 <div id="movs"></div>
 <div id="noMovs" class="empty hidden">مفيش حركات لسه في التبويب ده.</div>
@@ -395,6 +395,7 @@ function setType(type){
 }
 $('segAdd').onclick = () => setType('add');
 $('segSub').onclick = () => setType('sub');
+$('segEdit').onclick = () => { const t=sel(); if(!t||!t.movs.length){alert('مفيش حركات لسه في التبويب ده عشان تعدلها.');return;} const last=[...t.movs].sort((a,b)=>b.ts-a.ts)[0]; $('editBox').classList.remove('hidden'); $('editAmt').value=last.amount; $('editLabel').value=last.label; $('editBox').dataset.mid=last.id; $('editAmt').focus(); };
 $('movBtn').onclick = async () => {
   const t = sel(); if (!t) return;
   const label = $('movLabel').value.trim();
