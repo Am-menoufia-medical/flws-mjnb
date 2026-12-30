@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A&A Pocket</title>
 <meta name="description" content="جنّب فلوسك في تبويبات بأسماء، وضيف واخصم من كل واحد لوحده، بحساب مشترك يتزامن بين الأجهزة.">
@@ -101,8 +101,17 @@ header{position:relative}
 .bubble .pr{font-weight:900;color:#0b4f4a}
 .chatInput{display:flex;gap:8px;margin-top:12px}.chatInput input{flex:1;border-radius:99px!important;padding:14px 16px!important}
 .chatInput button{width:52px;height:52px;border-radius:50%;background:#00a884;color:#fff;border:0;font-size:22px;flex:none}
+
+body{font-family:'Cairo','Inter',system-ui,sans-serif}
+body.dark{background:#0f1f1a;color:#e6f4f0}body.dark .card{background:#17332a;color:#e6f4f0}body.dark input,body.dark textarea,body.dark select{background:#0f2a22;color:#fff;border-color:#2a5548}
+#darkBtn{position:fixed;top:14px;inset-inline-end:14px;z-index:60;width:46px;height:46px;border-radius:50%;border:0;background:#0b785c;color:#fff;font-size:20px}
+.chatDay{position:sticky;top:8px;z-index:2}
+ :root{--chat-bg:#efeae2;--chat-bubble:#dcf8c6;--chat-bubble-border:#c5e8ab;--chat-pattern:radial-gradient(rgba(11,120,92,.06) 1px,transparent 1px)}
+body.dark{--chat-bg:#0f172a;--chat-bubble:#0b5140;--chat-bubble-border:#116b55;--chat-pattern:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px)}
+.chatWrap{background-color:var(--chat-bg);background-image:var(--chat-pattern);background-size:18px 18px}
+.bubble{background-color:var(--chat-bubble);border:1px solid var(--chat-bubble-border)}
 </style>
-</head>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Inter:wght@400;700;900&display=swap" rel="stylesheet"></head>
 <body>
 <header>
 <h1>💰 A&A Pocket</h1>
@@ -126,14 +135,17 @@ header{position:relative}
 <h2 style="margin-top:14px;font-size:17px">الحسابات</h2>
 <div id="accountsList"></div>
 <button id="addAccountBtn">➕ إضافة حساب تاني</button>
+<button id="csvBtn">⬇️ تصدير CSV</button>
+<button id="darkBtn2">🌙 الوضع الليلي</button>
 <button id="logoutBtn">تسجيل خروج</button>
 <button id="closeDrawerBtn">✖ إغلاق</button>
 </aside>
+<button id="darkBtn" title="الوضع الليلي">🌙</button>
 <main>
 <button id="installBtn">📲 ثبّت التطبيق على الهاتف</button>
 
 <section id="authCard" class="card">
-<h2>تسجيل الدخول</h2>
+<div class="row"><button id="authTabLogin" class="btn">تسجيل الدخول</button><button id="authTabSignup" class="btn2">حساب جديد</button></div>
 <div id="authErr" class="err"></div>
 <div id="authOk" class="ok"></div>
 <input id="email" type="email" placeholder="الإيميل" autocomplete="email">
@@ -510,6 +522,18 @@ $('pinBtn').onclick=async()=>{const t=sel();if(!t)return;t.pinned=!t.pinned;rend
 $('transferBtn').onclick=()=>$('transferBox').classList.toggle('hidden');
 $('transferCancelBtn').onclick=()=>$('transferBox').classList.add('hidden');
 $('transferSaveBtn').onclick=async()=>{const t=sel();const to=tabs.find(x=>x.id===$('transferTo').value);const amt=parseFloat($('transferAmt').value);if(!t||!to||!amt||amt<=0){alert('اختار تبويب ومبلغ صح.');return;}if(amt>bal(t)){alert('المبلغ أكبر من رصيد التبويب.');return;}t.movs.push({id:uid(),type:'sub',label:'نقل رصيد لـ '+to.name,amount:amt,ts:Date.now()});to.movs.push({id:uid(),type:'add',label:'نقل رصيد من '+t.name,amount:amt,ts:Date.now()});$('transferAmt').value='';$('transferBox').classList.add('hidden');render();await save();};
+const setDark=v=>{document.body.classList.toggle('dark',v);localStorage.setItem('aapocket_dark',v?'1':'')};
+setDark(!!localStorage.getItem('aapocket_dark'));
+$('darkBtn').onclick=()=>setDark(!document.body.classList.contains('dark'));
+$('darkBtn2').onclick=()=>setDark(!document.body.classList.contains('dark'));
+$('authTabLogin').onclick=()=>{$('loginBtn').classList.remove('hidden');$('signupBtn').classList.add('hidden')};
+$('authTabSignup').onclick=()=>{$('signupBtn').classList.remove('hidden');$('loginBtn').classList.add('hidden')};
+$('signupBtn').classList.add('hidden');
+$('csvBtn').onclick=()=>{let rows=[['type','name','amount','date']];tabs.forEach(t=>t.movs.forEach(m=>rows.push([t.name,m.label,(m.type==='add'?m.amount:-m.amount),new Date(m.ts).toISOString()])));reqGroups.forEach(g=>g.items.forEach(i=>rows.push([g.name,i.text,i.price||0,i.ts?new Date(i.ts).toISOString():''])));const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='aapocket.csv';a.click();};
+function normalizeDigits(str){return str.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.');}
+function parseLineItem(rawInput){const raw=rawInput.trim();const norm=normalizeDigits(raw);let label=raw;let price=0;const endMatch=norm.match(/^(.*?)\s+(\d+(?:\.\d+)?)\s*(?:جنيه|ج|egp|le)?$/i);const startMatch=norm.match(/^(\d+(?:\.\d+)?)\s*(?:جنيه|ج|egp|le)?\s+(.+)$/i);if(endMatch&&endMatch[1].trim()){price=parseFloat(endMatch[2]);label=endMatch[1].trim().replace(/[-–:]+$/,'').trim();}else if(startMatch&&startMatch[2].trim()){price=parseFloat(startMatch[1]);label=startMatch[2].trim();}return{raw,label:label||raw,price:Number.isFinite(price)?price:0};}
+function splitBulkList(text){return text.split(/[\n\r,،;+]+|(?:\s-\s)/).map(s=>s.trim()).filter(Boolean).map(line=>parseLineItem(line.replace(/^[-•*\d.)]+\s*/,'')));}
+function downloadICS(title,localDateTime){const dt=new Date(localDateTime);const pad=n=>String(n).padStart(2,'0');const fmt=d=>`${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;const end=new Date(dt.getTime()+30*60000);const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AA Pocket//EN','BEGIN:VEVENT',`DTSTART:${fmt(dt)}`,`DTEND:${fmt(end)}`,`SUMMARY:A&A Pocket - ${title}`,'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');const blob=new Blob([ics],{type:'text/calendar'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='reminder.ics';a.click();URL.revokeObjectURL(url);}
 // ===== الطلبات =====
 function setMode(m){ try{localStorage.setItem('aapocket_mode',m)}catch(e){}
   reqMonthly = (m==='monthly');
@@ -547,7 +571,8 @@ function renderReq(){
     return '<div class="card reqGroup"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">'+esc(g.name)+'</h2><span class="price">'+fmt(total)+'</span></div>'
     +(g.budget?'<div style="color:var(--muted);margin-top:4px">الميزانية: '+fmt(g.budget)+' • '+(total<=g.budget?('الباقي: '+fmt(g.budget-total)):('<span class="overdue">عديت الميزانية بـ '+fmt(total-g.budget)+'</span>'))+'</div>':'')
     +(g.reminder?'<div class="'+(overdue?'overdue':'')+'" style="margin-top:4px">⏰ تنبيه: '+new Date(g.reminder).toLocaleString('ar-EG')+(overdue?' — عدى ولسه فيه طلبات مفتوحة':'')+'</div>':'')
-    +'<div style="margin-top:6px">خلص '+done+' من '+g.items.length+'</div><div class="progress"><div style="width:'+pct+'%"></div></div>'
+    +'<div style="margin-top:6px">خلص '+done+' من '+g.items.length+' • إجمالي المتوقع '+fmt(total)+' • اللي اتشرى فعلًا '+fmt(g.items.filter(i=>i.done).reduce((a,i)=>a+(+i.price||0),0))+'</div>'
+    +(g.reminder?'<button class="btn2 mini" data-act="ics" data-g="'+g.id+'">📅 نزّل تذكير تقويم يرن على الموبايل</button>':'')+'<div class="progress"><div style="width:'+pct+'%"></div></div>'
     +(g.monthly?'<div class="chatWrap">'+(items||'<div class="empty">لسه مفيش مصروفات، اكتب تحت زي الواتساب</div>')+'</div><div class="chatInput"><input id="chat-'+g.id+'" placeholder="اكتب الحاجة والسعر، زي: عيش 30"><button data-act="chat" data-g="'+g.id+'">➤</button></div>':(items||'<div class="empty">مفيش طلبات لسه</div>'))
     +'<textarea id="bulk-'+g.id+'" rows="4" placeholder="الصق قائمة طويلة هنا، كل طلب في سطر لوحده، أو بينهم فاصلة ، وهيتفنطوا طلبات لوحدهم" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;margin-top:12px"></textarea><button class="btn2" data-act="bulk" data-g="'+g.id+'">✂️ فنّط القائمة لطلبات</button>'
     +'<div class="row" style="margin-top:12px"><input id="newItem-'+g.id+'" placeholder="طلب جديد" style="flex:2"><input id="newPrice-'+g.id+'" type="number" inputmode="decimal" min="0" placeholder="السعر"></div>'
@@ -560,9 +585,10 @@ function renderReq(){
     if(act==='toggle') el.onchange=async()=>{item.done=el.checked;renderReq();await save();};
     else el.onclick=async()=>{
       if(act==='add'){const t=$('newItem-'+g.id).value.trim();if(!t){alert('اكتب الطلب.');return;}g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:t,price:parseFloat($('newPrice-'+g.id).value)||0,done:false,star:false,by:(user?user.email.split('@')[0]:''),ts:Date.now()});}
-      else if(act==='chat'){const raw=$('chat-'+g.id).value.trim();if(!raw)return;const m=raw.match(/^(.*?)[\s:،-]+(\d+(?:\.\d+)?)\s*(جنيه|ج)?$/);const text=m?m[1].trim():raw;const price=m?parseFloat(m[2]):0;g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text,price,done:true,star:false,by:(user?user.email.split('@')[0]:''),ts:Date.now()});}
-      else if(act==='bulk'){const raw=$('bulk-'+g.id).value;const parts=raw.split(/[\n,،;]+/).map(x=>x.trim()).filter(Boolean);if(!parts.length){alert('الصق القائمة الأول.');return;}parts.forEach(t=>g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:t,price:0,done:false,star:false}));}
-      else if(act==='split'){const parts=item.text.split(/[\n,،;]+/).map(x=>x.trim()).filter(Boolean);if(parts.length<2){alert('الطلب ده مش قائمة طويلة، مفيش حاجة تتفنط.');return;}g.items=g.items.filter(x=>x.id!==item.id);parts.forEach(t=>g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:t,price:0,done:false,star:false}));}
+      else if(act==='chat'){const raw=$('chat-'+g.id).value.trim();if(!raw)return;const p=parseLineItem(raw);g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:p.label,price:p.price,done:true,star:false,by:(user?user.email.split('@')[0]:''),ts:Date.now()});}
+      else if(act==='ics'){downloadICS(g.name,g.reminder);}
+      else if(act==='bulk'){const parts=splitBulkList($('bulk-'+g.id).value);if(!parts.length){alert('الصق القائمة الأول.');return;}parts.forEach(p=>g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:p.label,price:p.price,done:false,star:false,by:(user?user.email.split('@')[0]:''),ts:Date.now()}));}
+      else if(act==='split'){const parts=splitBulkList(item.text);if(parts.length<2){alert('الطلب ده مش قائمة طويلة.');return;}g.items=g.items.filter(x=>x.id!==item.id);parts.forEach(p=>g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:p.label,price:p.price,done:false,star:false,ts:Date.now()}));}
       else if(act==='star') item.star=!item.star;
       else if(act==='del'){if(!confirm('تحذف الطلب ده؟'))return;g.items=g.items.filter(x=>x.id!==item.id);}
       else if(act==='edit'){const t=prompt('عدّل الطلب:',item.text);if(t===null)return;const p=prompt('السعر:',item.price||'');item.text=t.trim()||item.text;item.price=parseFloat(p)||0;}
