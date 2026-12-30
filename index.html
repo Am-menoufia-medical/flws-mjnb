@@ -150,6 +150,7 @@ header{position:relative}
 </div>
 <div class="row" style="margin-bottom:14px">
 <button id="renameBtn" class="small">✏️ تغيير الاسم</button>
+<button id="initialBtn" class="small">💰 أضيف مبلغ نسيته</button>
 <button id="deleteTabBtn" class="small danger">🗑️ حذف التبويب</button>
 </div>
 <div class="seg">
@@ -348,7 +349,7 @@ function onUser(u){
   }
   $('authCard').classList.add('hidden');
   $('app').classList.remove('hidden');
-  $('who').textContent = u.email; renderAccounts();
+  $('who').textContent = u.email; renderAccounts(); const savedMode=localStorage.getItem('aapocket_mode'); if(savedMode&&savedMode!=='money') setMode(savedMode);
   loadData();
   subscribe();
 }
@@ -472,8 +473,9 @@ $('editSaveBtn').onclick=async()=>{
 };
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+$('initialBtn').onclick=async()=>{const t=sel();if(!t)return;const v=prompt('المبلغ اللي نسيت تضيفه في الأول للتبويب ده بالجنيه:');if(v===null)return;const amt=parseFloat(v);if(!amt||amt<=0){alert('اكتب مبلغ صح.');return;}t.movs.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),type:'add',label:'مبلغ نسيت أضيفه في الأول',amount:amt,ts:Date.now()});render();await save();};
 // ===== الطلبات =====
-function setMode(m){
+function setMode(m){ try{localStorage.setItem('aapocket_mode',m)}catch(e){}
   reqMonthly = (m==='monthly');
   $('app').classList.toggle('hidden', m!=='money' || !user);
   $('reqApp').classList.toggle('hidden', m==='money' || !user);
@@ -504,12 +506,13 @@ function renderReq(){
     const pct=g.items.length?Math.round(done/g.items.length*100):0;
     const overdue=g.reminder && new Date(g.reminder)<new Date() && g.items.some(i=>!i.done);
     const sorted=[...g.items].sort((a,b)=>(a.done-b.done)||((b.star?1:0)-(a.star?1:0)));
-    const items=sorted.map((i,idx)=>'<div class="reqItem'+(i.done?' done':'')+'"><span class="num">'+(idx+1)+'</span><input type="checkbox" data-act="toggle" data-g="'+g.id+'" data-i="'+i.id+'" '+(i.done?'checked':'')+'><span class="txt">'+esc(i.text)+'</span>'+(i.price?'<span class="price">'+fmt(+i.price)+'</span>':'')+'<button class="starBtn'+(i.star?' on':'')+'" data-act="star" data-g="'+g.id+'" data-i="'+i.id+'" title="مهم">★</button><button class="mini btn2" data-act="edit" data-g="'+g.id+'" data-i="'+i.id+'">✏️</button><button class="mini btn2" data-act="del" data-g="'+g.id+'" data-i="'+i.id+'">🗑️</button></div>').join('');
+    const items=sorted.map((i,idx)=>'<div class="reqItem'+(i.done?' done':'')+'"><span class="num">'+(idx+1)+'</span><input type="checkbox" data-act="toggle" data-g="'+g.id+'" data-i="'+i.id+'" '+(i.done?'checked':'')+'><span class="txt">'+esc(i.text)+'</span>'+(i.price?'<span class="price">'+fmt(+i.price)+'</span>':'')+'<button class="starBtn'+(i.star?' on':'')+'" data-act="star" data-g="'+g.id+'" data-i="'+i.id+'" title="مهم">★</button><button class="mini btn2" data-act="split" data-g="'+g.id+'" data-i="'+i.id+'" title="فنّط">✂️</button><button class="mini btn2" data-act="edit" data-g="'+g.id+'" data-i="'+i.id+'">✏️</button><button class="mini btn2" data-act="del" data-g="'+g.id+'" data-i="'+i.id+'">🗑️</button></div>').join('');
     return '<div class="card reqGroup"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">'+esc(g.name)+'</h2><span class="price">'+fmt(total)+'</span></div>'
     +(g.budget?'<div style="color:var(--muted);margin-top:4px">الميزانية: '+fmt(g.budget)+' • '+(total<=g.budget?('الباقي: '+fmt(g.budget-total)):('<span class="overdue">عديت الميزانية بـ '+fmt(total-g.budget)+'</span>'))+'</div>':'')
     +(g.reminder?'<div class="'+(overdue?'overdue':'')+'" style="margin-top:4px">⏰ تنبيه: '+new Date(g.reminder).toLocaleString('ar-EG')+(overdue?' — عدى ولسه فيه طلبات مفتوحة':'')+'</div>':'')
     +'<div style="margin-top:6px">خلص '+done+' من '+g.items.length+'</div><div class="progress"><div style="width:'+pct+'%"></div></div>'
     +(items||'<div class="empty">مفيش طلبات لسه</div>')
+    +'<textarea id="bulk-'+g.id+'" rows="4" placeholder="الصق قائمة طويلة هنا، كل طلب في سطر لوحده، أو بينهم فاصلة ، وهيتفنطوا طلبات لوحدهم" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;margin-top:12px"></textarea><button class="btn2" data-act="bulk" data-g="'+g.id+'">✂️ فنّط القائمة لطلبات</button>'
     +'<div class="row" style="margin-top:12px"><input id="newItem-'+g.id+'" placeholder="طلب جديد" style="flex:2"><input id="newPrice-'+g.id+'" type="number" inputmode="decimal" min="0" placeholder="السعر"></div>'
     +'<button class="btn" data-act="add" data-g="'+g.id+'">➕ ضيف طلب</button>'
     +'<div class="row" style="margin-top:8px"><button class="btn2 mini" data-act="clearDone" data-g="'+g.id+'">مسح اللي خلص</button><button class="btn2 mini" data-act="delGroup" data-g="'+g.id+'">حذف المجموعة</button></div></div>';
@@ -520,6 +523,8 @@ function renderReq(){
     if(act==='toggle') el.onchange=async()=>{item.done=el.checked;renderReq();await save();};
     else el.onclick=async()=>{
       if(act==='add'){const t=$('newItem-'+g.id).value.trim();if(!t){alert('اكتب الطلب.');return;}g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:t,price:parseFloat($('newPrice-'+g.id).value)||0,done:false,star:false});}
+      else if(act==='bulk'){const raw=$('bulk-'+g.id).value;const parts=raw.split(/[\n,،;]+/).map(x=>x.trim()).filter(Boolean);if(!parts.length){alert('الصق القائمة الأول.');return;}parts.forEach(t=>g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:t,price:0,done:false,star:false}));}
+      else if(act==='split'){const parts=item.text.split(/[\n,،;]+/).map(x=>x.trim()).filter(Boolean);if(parts.length<2){alert('الطلب ده مش قائمة طويلة، مفيش حاجة تتفنط.');return;}g.items=g.items.filter(x=>x.id!==item.id);parts.forEach(t=>g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:t,price:0,done:false,star:false}));}
       else if(act==='star') item.star=!item.star;
       else if(act==='del'){if(!confirm('تحذف الطلب ده؟'))return;g.items=g.items.filter(x=>x.id!==item.id);}
       else if(act==='edit'){const t=prompt('عدّل الطلب:',item.text);if(t===null)return;const p=prompt('السعر:',item.price||'');item.text=t.trim()||item.text;item.price=parseFloat(p)||0;}
