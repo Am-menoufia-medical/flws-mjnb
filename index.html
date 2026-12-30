@@ -56,10 +56,9 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;font-weigh
 #installBtn{display:none;width:100%;padding:14px;font-size:16px;color:#fff;background:linear-gradient(135deg,#b45309,#d97706);margin-bottom:14px}
 h2{margin:0 0 12px;font-size:20px}
 .hidden{display:none!important}
-#menuBtn{position:absolute;top:16px;inset-inline-start:16px;background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.5);padding:8px 14px;font-size:18px}
+#menuBtn{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.5);padding:8px 14px;font-size:18px}
 header{position:relative}
-#drawer{position:fixed;top:0;inset-inline-start:0;height:100%;width:min(300px,85vw);background:#fff;z-index:50;box-shadow:0 0 30px rgba(0,0,0,.25);padding:20px 16px;transform:translateX(110%);transition:transform .25s;overflow-y:auto}
-html[dir=ltr] #drawer{transform:translateX(-110%)}
+#drawer{position:fixed;top:0;left:0;height:100%;width:min(300px,85vw);background:#fff;z-index:50;box-shadow:0 0 30px rgba(0,0,0,.25);padding:20px 16px;transform:translateX(-110%);transition:transform .25s;overflow-y:auto}
 #drawer.open{transform:translateX(0)!important}
 #drawer h2{margin-bottom:6px}
 #drawer .who{color:var(--muted);font-weight:700;word-break:break-all;margin-bottom:16px}
@@ -141,6 +140,12 @@ html[dir=ltr] #drawer{transform:translateX(-110%)}
 <input id="movLabel" placeholder="اسم الحاجة (زي: مرتب، دفعت فاتورة)">
 <input id="movAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ بالجنيه">
 <button id="movBtn" class="btn">سجّل الحركة</button>
+<div id="editBox" class="hidden" style="background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:14px;margin-top:16px">
+<h2>✏️ تعديل الحركة</h2>
+<input id="editLabel" placeholder="اسم الحاجة">
+<input id="editAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ الصح بالجنيه">
+<div class="row"><button id="editSaveBtn" class="btn">حفظ التعديل</button><button id="editCancelBtn" class="small">إلغاء</button></div>
+<div id="editErr" class="err" style="margin-top:10px"></div></div>
 <h2 style="margin-top:20px">سجل الحركات</h2>
 <div id="movs"></div>
 <div id="noMovs" class="empty hidden">مفيش حركات لسه في التبويب ده.</div>
@@ -342,17 +347,12 @@ function render(){
       </div>
       <span><button class="edit" data-mid="${m.id}" title="تعديل المبلغ">✏️</button><button class="del" data-mid="${m.id}" title="حذف الحركة">🗑️</button></span>
     </div>`).join('');
-  document.querySelectorAll('.edit').forEach(b => b.onclick = async () => {
+  document.querySelectorAll('.edit').forEach(b => b.onclick = () => {
     const m = t.movs.find(x => x.id === b.dataset.mid); if (!m) return;
-    const v = prompt('المبلغ الصح للحركة دي:', m.amount);
-    if (v === null) return;
-    const amt = parseFloat(v);
-    if (!amt || amt <= 0) { alert('اكتب مبلغ أكبر من صفر.'); return; }
-    const old = m.amount; m.amount = amt;
-    if (bal(t) < 0) { m.amount = old; alert('التعديل ده هيخلي رصيد التبويب بالسالب، راجع المبلغ.'); return; }
-    const lab = prompt('اسم الحاجة:', m.label);
-    if (lab !== null && lab.trim()) m.label = lab.trim();
-    render(); await save();
+    $('editBox').classList.remove('hidden');
+    $('editAmt').value = m.amount; $('editLabel').value = m.label;
+    $('editBox').dataset.mid = m.id;
+    $('editAmt').focus(); $('editBox').scrollIntoView({behavior:'smooth',block:'center'});
   });
   document.querySelectorAll('.del').forEach(b => b.onclick = async () => {
     if (!confirm('تحذف الحركة دي؟ الرصيد هيتظبط لوحده.')) return;
@@ -407,6 +407,18 @@ $('movBtn').onclick = async () => {
   if (movType==='sub' && amount > bal(t)) return fail(`مينفعش تخصم ${fmt(amount)} والرصيد ${fmt(bal(t))} بس.`);
   t.movs.push({id:uid(), type:movType, label, amount, ts:Date.now()});
   $('movLabel').value=''; $('movAmt').value='';
+  render(); await save();
+};
+$('editCancelBtn').onclick=()=>$('editBox').classList.add('hidden');
+$('editSaveBtn').onclick=async()=>{
+  const t=sel(); if(!t) return;
+  const m=t.movs.find(x=>x.id===$('editBox').dataset.mid); if(!m) return;
+  const amt=parseFloat($('editAmt').value); const err=$('editErr');
+  if(!amt||amt<=0){err.textContent='اكتب مبلغ أكبر من صفر.';err.style.display='block';return;}
+  const old=m.amount, oldLab=m.label; m.amount=amt;
+  if($('editLabel').value.trim()) m.label=$('editLabel').value.trim();
+  if(bal(t)<0){m.amount=old;m.label=oldLab;err.textContent='التعديل ده هيخلي رصيد التبويب بالسالب، راجع المبلغ.';err.style.display='block';return;}
+  err.style.display='none'; $('editBox').classList.add('hidden');
   render(); await save();
 };
 </script>
