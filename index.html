@@ -171,6 +171,10 @@ header{position:relative}
 <div class="row" style="margin-bottom:14px">
 <button id="renameBtn" class="small">✏️ تغيير الاسم</button>
 <button id="initialBtn" class="small">💰 أضيف مبلغ نسيته</button>
+<button id="pinBtn" class="small">📌 تثبيت التبويب</button>
+<button id="transferBtn" class="small">🔄 نقل رصيد</button>
+<div id="transferBox" class="hidden" style="background:#eef7f4;border:2px solid #0f766e;border-radius:12px;padding:14px;margin:10px 0"><select id="transferTo" style="width:100%;padding:12px;border-radius:12px;margin-bottom:10px"></select><input id="transferAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ اللي هيتنقل"><div class="row"><button id="transferSaveBtn" class="btn">انقل</button><button id="transferCancelBtn" class="small">إلغاء</button></div></div>
+<div id="tabPct" style="color:var(--muted);font-weight:700;margin:6px 0"></div>
 <div id="initialBox" class="hidden" style="background:#eef7f4;border:2px solid #0f766e;border-radius:12px;padding:14px;margin:10px 0"><input id="initialAmt" type="number" inputmode="decimal" min="0" placeholder="المبلغ اللي نسيته بالجنيه"><div class="row"><button id="initialSaveBtn" class="btn">ضيفه للرصيد</button><button id="initialCancelBtn" class="small">إلغاء</button></div></div>
 <button id="deleteTabBtn" class="small danger">🗑️ حذف التبويب</button>
 </div>
@@ -391,8 +395,8 @@ const sel = () => tabs.find(t => t.id === selId);
 function render(){
   $('totalAmt').textContent = fmt(tabs.reduce((s,t)=>s+bal(t),0));
   $('noTabs').classList.toggle('hidden', tabs.length>0);
-  $('tabs').innerHTML = tabs.map(t =>
-    `<button class="tab ${t.id===selId?'on':''}" data-id="${t.id}">${escapeHtml(t.name)} <small>(${fmt(bal(t))})</small></button>`
+  $('tabs').innerHTML = [...tabs].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)).map(t =>
+    `<button class="tab ${t.id===selId?'on':''}" data-id="${t.id}">${t.pinned?'📌 ':''}${escapeHtml(t.name)} <small>(${fmt(bal(t))})</small></button>`
   ).join('');
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => { selId = b.dataset.id; render(); });
   const t = sel();
@@ -400,6 +404,10 @@ function render(){
   if (!t) return;
   $('tabName').textContent = t.name;
   $('tabBal').textContent = fmt(bal(t));
+  const tot=tabs.reduce((s,x)=>s+bal(x),0);
+  $('tabPct').textContent = tot>0 ? Math.round(bal(t)/tot*100)+'% من إجمالي الفلوس المجنبة • '+tabs.length+' تبويبات • '+tabs.filter(x=>x.pinned).length+' مثبّت' : '';
+  $('pinBtn').textContent = t.pinned ? '📌 إلغاء التثبيت' : '📌 تثبيت التبويب';
+  $('transferTo').innerHTML = tabs.filter(x=>x.id!==t.id).map(x=>'<option value="'+x.id+'">لـ '+escapeHtml(x.name)+'</option>').join('');
   let run = 0;
   const rows = [...t.movs].sort((a,b)=>a.ts-b.ts).map(m => {
     run += m.type==='add' ? m.amount : -m.amount;
@@ -498,6 +506,10 @@ $('editSaveBtn').onclick=async()=>{
 $('initialBtn').onclick=()=>$('initialBox').classList.toggle('hidden');
 $('initialCancelBtn').onclick=()=>$('initialBox').classList.add('hidden');
 $('initialSaveBtn').onclick=async()=>{const t=sel();if(!t)return;const amt=parseFloat($('initialAmt').value);if(!amt||amt<=0){alert('اكتب مبلغ صح.');return;}t.movs.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),type:'add',label:'مبلغ نسيت أضيفه في الأول',amount:amt,ts:Date.now()});$('initialAmt').value='';$('initialBox').classList.add('hidden');render();await save();};
+$('pinBtn').onclick=async()=>{const t=sel();if(!t)return;t.pinned=!t.pinned;render();await save();};
+$('transferBtn').onclick=()=>$('transferBox').classList.toggle('hidden');
+$('transferCancelBtn').onclick=()=>$('transferBox').classList.add('hidden');
+$('transferSaveBtn').onclick=async()=>{const t=sel();const to=tabs.find(x=>x.id===$('transferTo').value);const amt=parseFloat($('transferAmt').value);if(!t||!to||!amt||amt<=0){alert('اختار تبويب ومبلغ صح.');return;}if(amt>bal(t)){alert('المبلغ أكبر من رصيد التبويب.');return;}t.movs.push({id:uid(),type:'sub',label:'نقل رصيد لـ '+to.name,amount:amt,ts:Date.now()});to.movs.push({id:uid(),type:'add',label:'نقل رصيد من '+t.name,amount:amt,ts:Date.now()});$('transferAmt').value='';$('transferBox').classList.add('hidden');render();await save();};
 // ===== الطلبات =====
 function setMode(m){ try{localStorage.setItem('aapocket_mode',m)}catch(e){}
   reqMonthly = (m==='monthly');
@@ -523,7 +535,8 @@ function renderReq(){
   const grand=groups.reduce((s,g)=>s+g.items.reduce((a,i)=>a+(+i.price||0),0),0);
   $('reqTotal').textContent=fmt(grand);
   const open=groups.reduce((s,g)=>s+g.items.filter(i=>!i.done).length,0);
-  $('reqSub').textContent=groups.length?('مجموعات: '+groups.length+' • طلبات لسه مفتوحة: '+open):'لسه مفيش مجموعات';
+  if(reqMonthly&&groups.length){const budget=groups.reduce((s,g)=>s+(+g.budget||0),0);const now=new Date();const daysLeft=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate();const cats={'سوبرماركت وخضار':0,'فواتير وخدمات':0,'مواصلات وبنزين':0,'مصاريف أخرى':0};groups.forEach(g=>g.items.forEach(i=>{const t=i.text;let c='مصاريف أخرى';if(/خضار|فاكهة|سوبر|عيش|لبن|بيض|لحمة|فراخ|أرز|زيت|سكر/.test(t))c='سوبرماركت وخضار';else if(/فاتورة|كهرباء|مياه|غاز|نت|تليفون/.test(t))c='فواتير وخدمات';else if(/بنزين|مواصلات|أجرة/.test(t))c='مواصلات وبنزين';cats[c]+=+i.price||0;}));$('reqSub').innerHTML='مصروفات الشهر '+fmt(grand)+(budget?' من أصل '+fmt(budget)+' • المتبقي '+fmt(budget-grand):'')+' • باقي '+daysLeft+' يوم على نهاية الشهر<br>'+Object.entries(cats).filter(([,v])=>v>0).map(([k,v])=>k+': '+fmt(v)).join(' • ');}
+  else $('reqSub').textContent=groups.length?('مجموعات: '+groups.length+' • طلبات لسه مفتوحة: '+open):'لسه مفيش مجموعات';
   box.innerHTML=groups.map(g=>{
     const total=g.items.reduce((a,i)=>a+(+i.price||0),0);
     const done=g.items.filter(i=>i.done).length;
