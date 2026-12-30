@@ -362,8 +362,8 @@ function onUser(u){
   }
   $('authCard').classList.add('hidden');
   $('app').classList.remove('hidden');
-  $('who').textContent = u.email; renderAccounts(); const savedMode=localStorage.getItem('aapocket_mode'); if(savedMode&&savedMode!=='money') setMode(savedMode);
-  loadData();
+  $('who').textContent = u.email; renderAccounts(); const savedMode=localStorage.getItem('aapocket_mode'); if(savedMode&&savedMode!=='money') setTimeout(()=>setMode(savedMode),600);
+  loadData(); setTimeout(()=>{if(user&&!tabs.length&&!reqGroups.length)loadData();},1500);
   subscribe();
 }
 sb.auth.onAuthStateChange((event, session) => { if(session) storeAccount(session); onUser(session ? session.user : null); });
