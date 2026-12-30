@@ -311,7 +311,7 @@ sb.auth.onAuthStateChange((event)=>{ if(event==='PASSWORD_RECOVERY'){ $('newPass
 async function applyData(d){
   tabs = (d && Array.isArray(d.tabs)) ? d.tabs : []; reqGroups = (d && Array.isArray(d.reqGroups)) ? d.reqGroups : [];
   if (!tabs.find(t => t.id === selId)) selId = tabs.length ? tabs[0].id : null;
-  render(); renderReq(); const sm=localStorage.getItem('aapocket_mode'); if(sm&&sm!=='money'&&$('reqApp').classList.contains('hidden')) setMode(sm);
+  render(); renderReq();
 }
 async function loadData(){
   const { data, error } = await sb.from('user_data').select('data').eq('user_id', user.id).maybeSingle();
