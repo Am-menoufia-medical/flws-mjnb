@@ -122,6 +122,12 @@ body.dark .mov{background:#17332a}
 .total,.total *{color:#fff!important}
 body.dark .card,body.dark .mov{color:#e6f4f0}
 body.dark .sub,body.dark small{color:#b7d8cd!important}
+
+header, .head{background:linear-gradient(270deg,#0b785c,#0f766e);color:#fff;border-radius:0 0 22px 22px}
+.card{box-shadow:0 8px 24px rgba(11,120,92,.10);border:1px solid #d5f2e8}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:200;background:#0f172a;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;display:none}
+.btn,.btn2{border-radius:14px}
+input,textarea,select{border-radius:14px!important}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Inter:wght@400;700;900&display=swap" rel="stylesheet"></head>
 <body>
@@ -153,6 +159,7 @@ body.dark .sub,body.dark small{color:#b7d8cd!important}
 <button id="closeDrawerBtn">✖ إغلاق</button>
 </aside>
 <button id="darkBtn" title="الوضع الليلي">🌙</button>
+<div id="toast"></div>
 <main>
 <button id="installBtn">📲 ثبّت التطبيق على الهاتف</button>
 
@@ -546,6 +553,7 @@ function normalizeDigits(str){return str.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧
 function parseLineItem(rawInput){const raw=rawInput.trim();const norm=normalizeDigits(raw);let label=raw;let price=0;const endMatch=norm.match(/^(.*?)\s+(\d+(?:\.\d+)?)\s*(?:جنيه|ج|egp|le)?$/i);const startMatch=norm.match(/^(\d+(?:\.\d+)?)\s*(?:جنيه|ج|egp|le)?\s+(.+)$/i);if(endMatch&&endMatch[1].trim()){price=parseFloat(endMatch[2]);label=endMatch[1].trim().replace(/[-–:]+$/,'').trim();}else if(startMatch&&startMatch[2].trim()){price=parseFloat(startMatch[1]);label=startMatch[2].trim();}return{raw,label:label||raw,price:Number.isFinite(price)?price:0};}
 function splitBulkList(text){return text.split(/[\n\r,،;+]+|(?:\s-\s)/).map(s=>s.trim()).filter(Boolean).map(line=>parseLineItem(line.replace(/^[-•*\d.)]+\s*/,'')));}
 function downloadICS(title,localDateTime){const dt=new Date(localDateTime);const pad=n=>String(n).padStart(2,'0');const fmt=d=>`${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;const end=new Date(dt.getTime()+30*60000);const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AA Pocket//EN','BEGIN:VEVENT',`DTSTART:${fmt(dt)}`,`DTEND:${fmt(end)}`,`SUMMARY:A&A Pocket - ${title}`,'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');const blob=new Blob([ics],{type:'text/calendar'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='reminder.ics';a.click();URL.revokeObjectURL(url);}
+function showToast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2400);}
 // ===== الطلبات =====
 function setMode(m){ try{localStorage.setItem('aapocket_mode',m)}catch(e){}
   reqMonthly = (m==='monthly');
