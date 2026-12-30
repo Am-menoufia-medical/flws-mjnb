@@ -1258,7 +1258,9 @@
         }
 
         const groups = [...acc.requestGroups].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-        container.innerHTML = groups.map(grp => {
+        if(!window._selReqGroup || !groups.find(g=>g.id===window._selReqGroup)) window._selReqGroup=groups[0].id;
+        const chips='<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">'+groups.map(g=>'<button type="button" data-req-chip="'+esc(g.id)+'" class="shrink-0 px-3 py-2 rounded-xl border text-xs font-bold '+(g.id===window._selReqGroup?'bg-brand-600 text-white border-brand-600':'bg-white dark:bg-slate-800 border-slate-200')+'">'+(g.pinned?'★ ':'')+esc(g.name)+' <span class="opacity-80">('+g.items.filter(i=>!i.done).length+')</span></button>').join('')+'</div>';
+        container.innerHTML = chips + groups.filter(g=>g.id===window._selReqGroup).map(grp => {
           const pending = grp.items.filter(i => !i.done);
           const done = grp.items.filter(i => i.done);
           const expected = grp.items.reduce((s, i) => s + (Number(i.price) || 0), 0);
@@ -1357,6 +1359,7 @@
           `;
         }).join('');
 
+        container.querySelectorAll('[data-req-chip]').forEach(btn=>btn.addEventListener('click',()=>{window._selReqGroup=btn.getAttribute('data-req-chip');renderRequests();if(window.lucide)lucide.createIcons();}));
         container.querySelectorAll('[data-grp-pin]').forEach(btn => {
           btn.addEventListener('click', () => {
             const g = acc.requestGroups.find(x => x.id === btn.getAttribute('data-grp-pin'));
