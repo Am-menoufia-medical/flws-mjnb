@@ -67,6 +67,20 @@ header{position:relative}
 #overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:49;display:none}
 #overlay.open{display:block}
 .edit{background:none;font-size:17px;padding:2px 6px}
+
+.reqGroup{border-top:5px solid #f5c542}
+.reqItem{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.reqItem .num{font-weight:800;color:var(--accent);min-width:26px;text-align:center}
+.reqItem .txt{flex:1;font-size:17px;word-break:break-word}
+.reqItem.done .txt{text-decoration:line-through;color:var(--muted)}
+.reqItem input[type=checkbox]{width:26px;height:26px;accent-color:#0f766e;flex:none}
+.starBtn{background:none;border:0;font-size:15px;padding:2px;cursor:pointer;color:#cbd5e1;line-height:1}
+.starBtn.on{color:#f59e0b;text-shadow:0 0 6px rgba(245,158,11,.55)}
+.price{font-weight:800;color:#0b4f4a;white-space:nowrap}
+.progress{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;background:linear-gradient(90deg,#0f766e,#f5c542);border-radius:99px;transition:width .3s}
+.overdue{color:#b91c1c;font-weight:800}
+.mini{padding:8px 10px;font-size:14px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -78,6 +92,9 @@ header{position:relative}
 <aside id="drawer">
 <h2>A&A Pocket</h2>
 <div class="who" id="who"></div>
+<button id="modeMoneyBtn">💰 الفلوس المجنبة</button>
+<button id="modeReqBtn">📝 الطلبات</button>
+<button id="modeMonthlyBtn">🗓️ طلبات الشهر</button>
 <button id="langBtn">🌐 English</button>
 <button id="changePassBtn">تغيير كلمة السر</button>
 <div id="changePassBox" class="hidden" style="margin:6px 0 10px">
@@ -154,6 +171,14 @@ header{position:relative}
 <div id="noMovs" class="empty hidden">مفيش حركات لسه في التبويب ده.</div>
 </div>
 </section>
+<section id="reqApp" class="hidden">
+<div class="card total"><div class="lbl" id="reqTitle">📝 الطلبات</div><div class="amt" id="reqTotal">٠ جنيه</div><div style="color:#d7f0ea" id="reqSub"></div></div>
+<div class="card"><h2 id="reqNewTitle">مجموعة طلبات جديدة</h2>
+<input id="reqGroupName" placeholder="اسم المجموعة، زي طلبات البيت">
+<div class="row"><input id="reqGroupBudget" type="number" inputmode="decimal" min="0" placeholder="ميزانية المجموعة (اختياري)"><input id="reqGroupReminder" type="datetime-local"></div>
+<button id="addReqGroupBtn" class="btn">➕ ضيف مجموعة</button></div>
+<div id="reqGroups"></div>
+</section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -188,7 +213,7 @@ applyLang();
 
 const fmt = n => (Math.round(n*100)/100).toLocaleString('ar-EG') + ' جنيه';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
-let user = null, tabs = [], selId = null, movType = 'add', channel = null, lastSaved = '';
+let user = null, tabs = [], reqGroups = [], reqMonthly = false, selId = null, movType = 'add', channel = null, lastSaved = '';
 
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', e => {
@@ -270,9 +295,9 @@ $('savePassBtn').onclick = async () => {
 sb.auth.onAuthStateChange((event)=>{ if(event==='PASSWORD_RECOVERY'){ $('newPassBox').classList.remove('hidden'); showAuthOk('اكتب كلمة السر الجديدة ودوس حفظ.'); } });
 
 async function applyData(d){
-  tabs = (d && Array.isArray(d.tabs)) ? d.tabs : [];
+  tabs = (d && Array.isArray(d.tabs)) ? d.tabs : []; reqGroups = (d && Array.isArray(d.reqGroups)) ? d.reqGroups : [];
   if (!tabs.find(t => t.id === selId)) selId = tabs.length ? tabs[0].id : null;
-  render();
+  render(); renderReq();
 }
 async function loadData(){
   const { data, error } = await sb.from('user_data').select('data').eq('user_id', user.id).maybeSingle();
@@ -332,7 +357,7 @@ sb.auth.getSession().then(({data}) => onUser(data.session ? data.session.user : 
 
 async function save(){
   if (!user) return;
-  const data = {tabs};
+  const data = {tabs, reqGroups};
   lastSaved = JSON.stringify(data);
   const { error } = await sb.from('user_data').upsert({user_id:user.id, data, updated_at:new Date().toISOString()});
   if (error) alert('الحفظ فشل، اتأكد من النت وجرب تاني.');
@@ -446,5 +471,64 @@ $('editSaveBtn').onclick=async()=>{
   render(); await save();
 };
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+// ===== الطلبات =====
+function setMode(m){
+  reqMonthly = (m==='monthly');
+  $('app').classList.toggle('hidden', m!=='money' || !user);
+  $('reqApp').classList.toggle('hidden', m==='money' || !user);
+  $('reqTitle').textContent = reqMonthly ? '🗓️ طلبات الشهر' : '📝 الطلبات';
+  $('reqNewTitle').textContent = reqMonthly ? 'مجموعة طلبات شهر جديدة' : 'مجموعة طلبات جديدة';
+  renderReq(); closeDrawer();
+}
+$('modeMoneyBtn').onclick=()=>setMode('money');
+$('modeReqBtn').onclick=()=>setMode('req');
+$('modeMonthlyBtn').onclick=()=>setMode('monthly');
+$('addReqGroupBtn').onclick=async()=>{
+  const name=$('reqGroupName').value.trim(); if(!name){alert('اكتب اسم المجموعة.');return;}
+  reqGroups.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),name,monthly:reqMonthly,budget:parseFloat($('reqGroupBudget').value)||0,reminder:$('reqGroupReminder').value||'',items:[]});
+  $('reqGroupName').value='';$('reqGroupBudget').value='';$('reqGroupReminder').value='';
+  renderReq(); await save();
+};
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderReq(){
+  const box=$('reqGroups'); if(!box) return;
+  const groups=reqGroups.filter(g=>!!g.monthly===reqMonthly);
+  const grand=groups.reduce((s,g)=>s+g.items.reduce((a,i)=>a+(+i.price||0),0),0);
+  $('reqTotal').textContent=fmt(grand);
+  const open=groups.reduce((s,g)=>s+g.items.filter(i=>!i.done).length,0);
+  $('reqSub').textContent=groups.length?('مجموعات: '+groups.length+' • طلبات لسه مفتوحة: '+open):'لسه مفيش مجموعات';
+  box.innerHTML=groups.map(g=>{
+    const total=g.items.reduce((a,i)=>a+(+i.price||0),0);
+    const done=g.items.filter(i=>i.done).length;
+    const pct=g.items.length?Math.round(done/g.items.length*100):0;
+    const overdue=g.reminder && new Date(g.reminder)<new Date() && g.items.some(i=>!i.done);
+    const sorted=[...g.items].sort((a,b)=>(a.done-b.done)||((b.star?1:0)-(a.star?1:0)));
+    const items=sorted.map((i,idx)=>'<div class="reqItem'+(i.done?' done':'')+'"><span class="num">'+(idx+1)+'</span><input type="checkbox" data-act="toggle" data-g="'+g.id+'" data-i="'+i.id+'" '+(i.done?'checked':'')+'><span class="txt">'+esc(i.text)+'</span>'+(i.price?'<span class="price">'+fmt(+i.price)+'</span>':'')+'<button class="starBtn'+(i.star?' on':'')+'" data-act="star" data-g="'+g.id+'" data-i="'+i.id+'" title="مهم">★</button><button class="mini btn2" data-act="edit" data-g="'+g.id+'" data-i="'+i.id+'">✏️</button><button class="mini btn2" data-act="del" data-g="'+g.id+'" data-i="'+i.id+'">🗑️</button></div>').join('');
+    return '<div class="card reqGroup"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">'+esc(g.name)+'</h2><span class="price">'+fmt(total)+'</span></div>'
+    +(g.budget?'<div style="color:var(--muted);margin-top:4px">الميزانية: '+fmt(g.budget)+' • '+(total<=g.budget?('الباقي: '+fmt(g.budget-total)):('<span class="overdue">عديت الميزانية بـ '+fmt(total-g.budget)+'</span>'))+'</div>':'')
+    +(g.reminder?'<div class="'+(overdue?'overdue':'')+'" style="margin-top:4px">⏰ تنبيه: '+new Date(g.reminder).toLocaleString('ar-EG')+(overdue?' — عدى ولسه فيه طلبات مفتوحة':'')+'</div>':'')
+    +'<div style="margin-top:6px">خلص '+done+' من '+g.items.length+'</div><div class="progress"><div style="width:'+pct+'%"></div></div>'
+    +(items||'<div class="empty">مفيش طلبات لسه</div>')
+    +'<div class="row" style="margin-top:12px"><input id="newItem-'+g.id+'" placeholder="طلب جديد" style="flex:2"><input id="newPrice-'+g.id+'" type="number" inputmode="decimal" min="0" placeholder="السعر"></div>'
+    +'<button class="btn" data-act="add" data-g="'+g.id+'">➕ ضيف طلب</button>'
+    +'<div class="row" style="margin-top:8px"><button class="btn2 mini" data-act="clearDone" data-g="'+g.id+'">مسح اللي خلص</button><button class="btn2 mini" data-act="delGroup" data-g="'+g.id+'">حذف المجموعة</button></div></div>';
+  }).join('')||'<div class="card empty">لسه مفيش مجموعات 🌱 ضيف أول مجموعة من فوق.</div>';
+  box.querySelectorAll('[data-act]').forEach(el=>{
+    const act=el.dataset.act, g=reqGroups.find(x=>x.id===el.dataset.g); if(!g) return;
+    const item=g.items.find(x=>x.id===el.dataset.i);
+    if(act==='toggle') el.onchange=async()=>{item.done=el.checked;renderReq();await save();};
+    else el.onclick=async()=>{
+      if(act==='add'){const t=$('newItem-'+g.id).value.trim();if(!t){alert('اكتب الطلب.');return;}g.items.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),text:t,price:parseFloat($('newPrice-'+g.id).value)||0,done:false,star:false});}
+      else if(act==='star') item.star=!item.star;
+      else if(act==='del'){if(!confirm('تحذف الطلب ده؟'))return;g.items=g.items.filter(x=>x.id!==item.id);}
+      else if(act==='edit'){const t=prompt('عدّل الطلب:',item.text);if(t===null)return;const p=prompt('السعر:',item.price||'');item.text=t.trim()||item.text;item.price=parseFloat(p)||0;}
+      else if(act==='clearDone'){if(!confirm('تمسح كل اللي خلص في المجموعة؟'))return;g.items=g.items.filter(x=>!x.done);}
+      else if(act==='delGroup'){if(!confirm('تحذف المجموعة كلها بطلباتها؟'))return;reqGroups=reqGroups.filter(x=>x.id!==g.id);}
+      renderReq(); await save();
+    };
+  });
+}
+setInterval(()=>{ if(!$('reqApp').classList.contains('hidden')) renderReq(); },60000);
+</script></body>
 </html>
