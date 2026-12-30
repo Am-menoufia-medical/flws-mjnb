@@ -86,6 +86,9 @@ header{position:relative}
 <input id="newPass3" type="password" placeholder="اكتب الجديدة تاني للتأكيد" autocomplete="new-password">
 <button id="saveChangePassBtn" class="btn">حفظ كلمة السر الجديدة</button>
 <div id="changePassMsg"></div></div>
+<h2 style="margin-top:14px;font-size:17px">الحسابات</h2>
+<div id="accountsList"></div>
+<button id="addAccountBtn">➕ إضافة حساب تاني</button>
 <button id="logoutBtn">تسجيل خروج</button>
 <button id="closeDrawerBtn">✖ إغلاق</button>
 </aside>
@@ -234,7 +237,7 @@ $('signupBtn').onclick = async () => {
   if (!data.session) showAuthOk('اتعمل الحساب ✅ أكّد الإيميل من الرسالة اللي وصلتك لو طلب، وبعدين سجل دخول. وادّي نفس الإيميل وكلمة السر للي هيشتغل معاك.');
   else showAuthOk('الحساب اتعمل ✅ ادّي نفس الإيميل وكلمة السر للي هيشتغل معاك.');
 };
-$('logoutBtn').onclick = () => sb.auth.signOut();
+$('logoutBtn').onclick = async () => { if(user){ localStorage.setItem('aapocket_accounts',JSON.stringify(savedAccounts().filter(a=>a.email!==user.email))); } closeDrawer(); await sb.auth.signOut(); };
 $('changePassBtn').onclick = () => $('changePassBox').classList.toggle('hidden');
 $('saveChangePassBtn').onclick = async () => {
   const msg=$('changePassMsg'); msg.style.cssText='margin-top:8px;font-weight:700';
@@ -289,6 +292,26 @@ function subscribe(){
     })
     .subscribe();
 }
+function savedAccounts(){ try{return JSON.parse(localStorage.getItem('aapocket_accounts')||'[]')}catch(e){return[]} }
+function storeAccount(session){
+  if(!session||!session.user||!session.refresh_token) return;
+  let list=savedAccounts().filter(a=>a.email!==session.user.email);
+  list.push({email:session.user.email,refresh_token:session.refresh_token});
+  localStorage.setItem('aapocket_accounts',JSON.stringify(list));
+  renderAccounts();
+}
+function renderAccounts(){
+  const list=savedAccounts(); const box=$('accountsList'); if(!box) return;
+  box.innerHTML=list.map(a=>'<button data-email="'+a.email+'" class="acctBtn" style="'+(user&&user.email===a.email?'background:#0b4f4a;color:#fff':'')+'">'+(user&&user.email===a.email?'✅ ':'👤 ')+a.email+'</button>').join('')||'<div style="color:var(--muted);margin-bottom:9px">مفيش حسابات محفوظة لسه</div>';
+  box.querySelectorAll('.acctBtn').forEach(b=>b.onclick=async()=>{
+    const a=savedAccounts().find(x=>x.email===b.dataset.email); if(!a) return;
+    if(user&&user.email===a.email){closeDrawer();return;}
+    const {data,error}=await sb.auth.refreshSession({refresh_token:a.refresh_token});
+    if(error||!data.session){alert('جلسة الحساب ده انتهت، سجل دخول بيه مرة واحدة من جديد.');return;}
+    storeAccount(data.session); closeDrawer();
+  });
+}
+$('addAccountBtn').onclick=async()=>{ closeDrawer(); await sb.auth.signOut({scope:'local'}); };
 function onUser(u){
   user = u;
   if (!u) {
@@ -300,11 +323,11 @@ function onUser(u){
   }
   $('authCard').classList.add('hidden');
   $('app').classList.remove('hidden');
-  $('who').textContent = u.email;
+  $('who').textContent = u.email; renderAccounts();
   loadData();
   subscribe();
 }
-sb.auth.onAuthStateChange((event, session) => onUser(session ? session.user : null));
+sb.auth.onAuthStateChange((event, session) => { if(session) storeAccount(session); onUser(session ? session.user : null); });
 sb.auth.getSession().then(({data}) => onUser(data.session ? data.session.user : null));
 
 async function save(){
